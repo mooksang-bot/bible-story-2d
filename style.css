@@ -1,0 +1,140 @@
+:root {
+  --paper: #efe3c8; --paper2: #f6eedb; --ink: #2b2420; --ink2: #5a4e44; --red: #b8372b;
+  --blue: #2f5d8a; --line: #cdb994; --card: #f8f1e0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  background-image: radial-gradient(rgba(120, 90, 50, .06) 1px, transparent 1px);
+  background-size: 5px 5px;
+  font: 1rem/1.8 'Gowun Batang', 'Nanum Myeongjo', serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  border: 1.5px solid var(--ink); background: var(--paper2); padding: .35em .9em;
+  border-radius: 6px; cursor: pointer; white-space: nowrap; min-height: 48px; padding: .4em 1.1em;
+}
+button:disabled { opacity: .4; cursor: default; }
+button:hover { background: #fff8e8; }
+button.primary { background: var(--red); color: #fff8ee; border-color: #7d2219; }
+button.primary:hover { background: #a02e23; }
+button.ghost { background: transparent; }
+input, select, textarea {
+  border: 1.5px solid var(--line); background: #fffaf0; border-radius: 4px; padding: .35em .5em;
+}
+textarea { width: 100%; resize: vertical; line-height: 1.7; }
+
+.top {
+  max-width: 1100px; margin: 0 auto; padding: 24px 16px 8px;
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between;
+  border-bottom: 3px double var(--ink);
+}
+.brand { display: flex; gap: 14px; align-items: center; }
+.seal {
+  width: 56px; height: 56px; background: var(--red); color: #fff3e6; border-radius: 6px;
+  font: 800 19px/1.05 'Nanum Myeongjo', serif; display: grid; place-items: center; text-align: center;
+  transform: rotate(-4deg); box-shadow: inset 0 0 0 3px #f3d9c8;
+}
+h1 { margin: 0; font: 800 1.85rem/1.2 'Nanum Myeongjo', serif; letter-spacing: .04em; }
+.brand p { margin: 2px 0 0; color: var(--ink2); font-size: .9rem; }
+.fs { display: flex; gap: 4px; margin-left: auto; }
+.fs button { font-weight: 700; min-width: 56px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { border-radius: 6px 6px 0 0; border-bottom: none; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper2); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+
+/* 이야기 책장 */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.book {
+  text-align: left; padding: 10px; background: var(--card); border: 1.5px solid var(--ink);
+  border-radius: 6px; display: flex; flex-direction: column; gap: 6px; white-space: normal;
+  box-shadow: 4px 4px 0 rgba(43, 36, 32, .15); transition: transform .15s;
+}
+.book:hover { transform: translateY(-3px); }
+.book svg { width: 100%; height: auto; display: block; border-radius: 2px; }
+.book b { font: 800 1.35rem/1.3 'Nanum Myeongjo', serif; }
+.book em { font-style: normal; color: var(--red); font-weight: 700; }
+.book small { color: var(--ink2); font-size: .85rem; }
+
+/* 읽기 화면 */
+.reader-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.reader-head h2 { margin: 0; font: 800 1.6rem/1.3 'Nanum Myeongjo', serif; }
+.ref { color: var(--ink2); font-size: .9rem; }
+.frame { margin: 0; padding: 10px; background: #5b3b25; border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.art svg { width: 100%; height: auto; display: block; }
+.art.fade { animation: inkIn .7s ease; }
+@keyframes inkIn { from { opacity: 0; filter: blur(6px) sepia(.6); } to { opacity: 1; filter: none; } }
+.narr { font-size: 1.4rem; line-height: 2; min-height: 4em; margin: 20px 4px; word-break: keep-all; }
+.narr.lesson { text-align: center; font: 700 1.5rem/1.9 'Nanum Myeongjo', serif; padding: 18px; border: 3px double var(--ink); background: var(--paper2); border-radius: 6px; }
+.narr.lesson small { display: block; font: 400 .9rem/1.6 'Gowun Batang', serif; color: var(--ink2); margin-top: 8px; }
+.lesson-seal { display: inline-block; background: var(--red); color: #fff3e6; font-size: .85rem; padding: 0 .6em; margin-right: .6em; border-radius: 4px; vertical-align: middle; transform: rotate(-3deg); }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ctrl #prev, .ctrl #next, .ctrl #play { font-size: 1.1rem; min-width: 7em; }
+.page { min-width: 4.5em; text-align: center; color: var(--ink2); }
+
+/* 그림 속 움직임 */
+.drift { animation: drift 9s ease-in-out infinite alternate; }
+.bob { animation: bob 3.2s ease-in-out infinite alternate; }
+.sway { animation: sway 2.4s ease-in-out infinite alternate; transform-origin: 50% 80%; transform-box: fill-box; }
+.flap { animation: bob 1s ease-in-out infinite alternate; }
+.glow { animation: glow 2.6s ease-in-out infinite alternate; }
+.flicker { animation: glow .5s ease-in-out infinite alternate; }
+.twinkle { animation: glow 3s ease-in-out infinite alternate; }
+.breathe { animation: breathe 3.5s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+@keyframes drift { to { transform: translateX(40px); } }
+@keyframes bob { to { transform: translateY(6px); } }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes glow { from { opacity: .55; } to { opacity: 1; } }
+@keyframes breathe { to { transform: scaleY(1.015); } }
+.still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* 스토리보드 */
+.panel { background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 16px; display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.row label { display: flex; flex-direction: column; font-size: 15px; color: var(--ink2); }
+.row label.grow { flex: 1 1 220px; }
+.row input[type=number] { width: 6.5em; }
+.block { display: block; font-size: 15px; color: var(--ink2); }
+.hint { font-size: 14px; color: var(--ink2); flex: 1 1 200px; }
+.summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin: 22px 0 10px; }
+#stats { font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions button { font-size: 15px; }
+.cast { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cast span { border: 1px solid var(--line); background: #fffaf0; border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+.cast span b { margin-right: 6px; }
+.style-note { font-size: 14px; color: var(--ink2); margin-bottom: 14px; }
+.style-note code { display: block; white-space: pre-wrap; margin-top: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.scenes { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.scene {
+  display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px;
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px;
+}
+.scene .thumb svg { width: 100%; height: auto; display: block; }
+.scene .meta { font-size: 14px; color: var(--ink2); margin-top: 6px; }
+.scene .no { color: var(--red); font-weight: 700; margin-right: 6px; }
+.scene textarea.txt { font-size: 16px; }
+.scene .p { margin-top: 8px; }
+.scene .p header { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink2); }
+.scene .p header button { font-size: 13px; padding: .1em .6em; }
+.scene .p pre {
+  margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; background: #fffaf0; border: 1px dashed var(--line);
+  padding: 8px; font: 13px/1.55 ui-monospace, Menlo, monospace; max-height: 9.5em; overflow: auto;
+}
+@media (max-width: 720px) {
+  .scene { grid-template-columns: 1fr; }
+  h1 { font-size: 1.5rem; }
+  .fs { margin-left: 0; }
+}
+
+.foot { max-width: 1100px; margin: 0 auto; padding: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper2);
+  padding: 8px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.toast.on { opacity: 1; }
+
+[hidden] { display: none !important; }

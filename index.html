@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성경 옛이야기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="seal" aria-hidden="true">聖<br>話</div>
+    <div>
+      <h1>성경 옛이야기</h1>
+      <p>민화로 그린 옛이야기 성경 · 온 가족이 함께 보는 이야기</p>
+    </div>
+  </div>
+  <div class="fs" aria-label="글씨 크기"><button id="fsDown" title="글씨 작게">가−</button><button id="fsUp" title="글씨 크게">가+</button></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="read" aria-selected="true">이야기 보기</button>
+    <button role="tab" data-tab="board" aria-selected="false">스토리보드 만들기</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 이야기 보기 -->
+  <section id="tab-read">
+    <div id="shelf" class="shelf"></div>
+    <div id="reader" class="reader" hidden>
+      <div class="reader-head">
+        <button id="back" class="ghost">← 목록</button>
+        <h2 id="r-title"></h2>
+        <span id="r-ref" class="ref"></span>
+      </div>
+      <figure class="frame"><div id="r-art" class="art"></div></figure>
+      <p id="r-text" class="narr"></p>
+      <div class="ctrl">
+        <button id="prev">◀ 이전</button>
+        <span id="r-page" class="page"></span>
+        <button id="next">다음 ▶</button>
+        <button id="play" class="primary">▶ 읽어 주기</button>
+        <button id="toBoard" class="ghost">이 이야기로 스토리보드 만들기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 스토리보드 만들기 -->
+  <section id="tab-board" hidden>
+    <div class="panel">
+      <div class="row">
+        <label class="grow">제목 <input id="btitle" placeholder="예: 요셉전"></label>
+        <label>예시 대본 <select id="sample"><option value="">직접 쓰기</option></select></label>
+      </div>
+      <label class="block">대본
+        <textarea id="script" rows="9" placeholder="나레이션 대본을 붙여 넣으세요. 문단(빈 줄)과 문장 단위로 장면을 나눕니다."></textarea>
+      </label>
+      <div class="row">
+        <label>장면 길이(초) <input id="sec" type="number" min="3" max="20" value="8"></label>
+        <label>초당 글자 수 <input id="cps" type="number" min="3" max="12" step="0.5" value="6"></label>
+        <span class="hint">Flow(Veo) 영상 한 컷은 8초가 기본입니다.</span>
+        <button id="gen" class="primary">장면 나누기</button>
+      </div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="summary">
+        <div id="stats"></div>
+        <div class="actions">
+          <button data-dl="txt">프롬프트 TXT</button>
+          <button data-dl="csv">CSV</button>
+          <button data-dl="srt">자막 SRT</button>
+          <button data-dl="json">JSON</button>
+          <button id="copyAllImg">이미지 프롬프트 모두 복사</button>
+        </div>
+      </div>
+      <div id="cast" class="cast"></div>
+      <details class="style-note"><summary>모든 장면에 공통으로 들어가는 그림체 문구</summary><code id="styleText"></code></details>
+      <ol id="scenes" class="scenes"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">성경 이야기를 옛이야기 말투로 다시 엮은 글이며, 온 가족이 함께 볼 수 있는 내용만 담았습니다. 그림은 브라우저에서 바로 그려지며, 프롬프트는 Google Flow 같은 이미지·영상 생성 도구에 붙여 넣어 쓸 수 있습니다.</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="art.js"></script>
+<script src="stories.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
