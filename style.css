@@ -126,8 +126,31 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
 }
 @media (max-width: 720px) {
   .scene { grid-template-columns: 1fr; }
-  h1 { font-size: 1.5rem; }
+  /* 휴대폰: 머리말을 한 줄로 줄여 그림과 글이 먼저 보이게 */
+  .top { padding: 10px 12px 0; gap: 8px; align-items: center; }
+  .brand { gap: 10px; flex: 1 1 auto; }
+  .brand p { display: none; }
+  .seal { width: 40px; height: 40px; font-size: 14px; }
+  h1 { font-size: 1.35rem; }
   .fs { margin-left: 0; }
+  .fs button { min-width: 48px; padding: .3em .5em; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1; padding: .3em .4em; }
+  main { padding: 12px 12px 0; }
+  .reader-head { gap: 8px; margin-bottom: 8px; }
+  .reader-head h2 { font-size: 1.35rem; }
+  .frame { padding: 6px; }
+  .narr { margin: 14px 2px 10px; min-height: 0; }
+  /* 휴대폰: 이전·다음·읽어 주기를 화면 아래에 붙여 스크롤 없이 누르게 */
+  .ctrl {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+    background: var(--paper); border-top: 2px solid var(--ink); box-shadow: 0 -4px 12px rgba(0, 0, 0, .08);
+  }
+  .ctrl #prev, .ctrl #next { min-width: 0; }
+  .ctrl #play { grid-column: 1 / -1; min-width: 0; }
+  .ctrl #toBoard { display: none; }
+  .foot { padding-bottom: 24px; }
 }
 
 .foot { max-width: 1100px; margin: 0 auto; padding: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
