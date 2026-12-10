@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5fc">
+  <meta name="app-version" content="">
+  <meta name="description" content="아침·점심·저녁마다 청년 한 사람 한 사람을 위해 기도하는 수첩">
+  <meta property="og:title" content="나의 기도 수첩">
+  <meta property="og:description" content="아침·점심·저녁마다 청년 한 사람 한 사람을 위해 기도하는 수첩">
+  <meta name="apple-mobile-web-app-title" content="나의 기도 수첩">
+  <title>나의 기도 수첩</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="prayer-entries.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="open-name" aria-haspopup="dialog">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-label">나의 기도 수첩 <span id="notebook-name" hidden></span></span>
+      </button>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="#today" data-page="today" id="prayer-nav"><span aria-hidden="true">✦</span><span id="prayer-nav-label">아침 기도</span></a>
+        <a href="#people" data-page="people"><span aria-hidden="true">♡</span> 기도제목</a>
+      </nav>
+      <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="true">
+        <span class="sound-mark" aria-hidden="true">♩</span><span id="sound-label">소리 켜짐</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="today" aria-labelledby="today-title">
+      <div class="page-heading">
+        <h1 id="today-title"><a href="#people" id="prayer-heading-link"><span id="prayer-heading-label">아침 기도</span><span aria-hidden="true">›</span></a></h1>
+        <time id="today-date"></time>
+        <button type="button" id="open-meditation-editor" class="text-button" aria-haspopup="dialog" hidden>묵상 말씀 올리기</button>
+      </div>
+      <p id="meditation-published" class="period-notice" role="status"></p>
+      <div class="periods" role="group" aria-label="기도 시간">
+        <button type="button" data-period="morning"><span class="period-label"><span class="period-icon" aria-hidden="true">☀</span>아침</span><span class="period-status"></span></button>
+        <button type="button" data-period="midday"><span class="period-label"><span class="period-icon" aria-hidden="true">◉</span>점심</span><span class="period-status"></span></button>
+        <button type="button" data-period="evening"><span class="period-label"><span class="period-icon" aria-hidden="true">☾</span>저녁</span><span class="period-status"></span></button>
+      </div>
+      <p id="period-notice" class="period-notice" role="status"></p>
+      <div class="journey" id="journey" data-scene="morning">
+        <div class="scene-window" aria-hidden="true">
+          <div class="scene-art">
+            <img id="journey-image" alt="">
+            <div class="scene-fire">
+              <span class="flame"></span><span class="flame"></span><span class="flame"></span>
+              <span class="ember"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span>
+              <span class="pillar-embers">
+                <span style="--x: 15%; --sway: -8cqw; --phase: -.15s"></span>
+                <span style="--x: 24%; --sway: -4cqw; --phase: -1.42s"></span>
+                <span style="--x: 32%; --sway: 3cqw; --phase: -.73s"></span>
+                <span style="--x: 38%; --sway: -6cqw; --phase: -2.12s"></span>
+                <span style="--x: 42%; --sway: 6cqw; --phase: -1.05s"></span>
+                <span style="--x: 48%; --sway: -2cqw; --phase: -2.55s"></span>
+                <span style="--x: 52%; --sway: 5cqw; --phase: -.36s"></span>
+                <span style="--x: 57%; --sway: -5cqw; --phase: -1.78s"></span>
+                <span style="--x: 62%; --sway: 7cqw; --phase: -2.31s"></span>
+                <span style="--x: 69%; --sway: 2cqw; --phase: -.91s"></span>
+                <span style="--x: 76%; --sway: -3cqw; --phase: -1.24s"></span>
+                <span style="--x: 85%; --sway: 8cqw; --phase: -2.02s"></span>
+              </span>
+            </div>
+            <div class="scene-sea">
+              <span class="sea-wall sea-wall-left"></span>
+              <span class="sea-wall sea-wall-right"></span>
+            </div>
+          </div>
+        </div>
+        <div class="sparkles" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span></div>
+      </div>
+      <div class="journey-copy" id="journey-copy" data-scene="morning">
+        <p id="journey-verse"></p>
+        <h2 id="journey-title"></h2>
+        <p id="journey-text"></p>
+      </div>
+
+      <div class="devotion" id="devotion" hidden>
+        <article class="card reading" aria-labelledby="reading-title">
+          <div class="card-heading">
+            <span class="card-icon" aria-hidden="true">✧</span>
+            <h2 id="reading-title">아침 묵상 말씀</h2>
+          </div>
+          <p id="meditation-reference" hidden></p>
+          <div id="prayer-text" class="prayer-text"></div>
+        </article>
+
+        <section class="card intercession" aria-labelledby="intercession-title">
+          <div class="card-heading">
+            <span class="card-icon heart-icon" aria-hidden="true">♡</span>
+            <h2 id="intercession-title">청년들을 위한 기도</h2>
+          </div>
+          <div id="progress-row" class="progress-row" hidden>
+            <progress id="prayer-progress" aria-label="기도 진행률"></progress>
+            <span id="prayer-count"></span>
+          </div>
+          <div id="current-person" class="current-person" aria-live="polite" tabindex="-1"></div>
+          <div class="prayer-actions">
+            <button type="button" id="check-prayer" class="primary-button" hidden>✓ 기도합니다</button>
+            <button type="button" id="start-person" class="primary-button" hidden>＋ 청년 추가</button>
+          </div>
+        </section>
+      </div>
+      <section class="card prayer-history" aria-labelledby="history-title">
+        <div class="history-heading">
+          <h2 id="history-title">주간 중보기도 기록</h2>
+          <div class="week-controls" role="group" aria-label="기록 주 이동">
+            <button type="button" id="previous-week" class="text-button" aria-label="지난주 기록">‹</button>
+            <p id="history-week" aria-live="polite"></p>
+            <button type="button" id="next-week" class="text-button" aria-label="다음 주 기록">›</button>
+          </div>
+        </div>
+        <ul class="history-list" id="history-list"></ul>
+        <p id="history-empty" class="history-empty" hidden>이 주에 완료한 기도가 없어요.</p>
+      </section>
+    </section>
+
+    <section id="people" aria-labelledby="people-title" hidden>
+      <div class="page-heading">
+        <h1 id="people-title">기도제목</h1>
+        <button type="button" class="primary-button" id="new-person">＋ 청년 추가</button>
+      </div>
+      <ul id="people-list" class="people-list"></ul>
+      <div id="people-empty" class="card empty-list" hidden>
+        <span class="card-icon heart-icon" aria-hidden="true">♡</span>
+        <h2>함께 기도할 이름을 적어 보세요</h2>
+        <p>추가한 순서대로 오늘의 기도에 나타납니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="meditation-dialog" aria-labelledby="meditation-title">
+    <form id="meditation-form">
+      <div class="dialog-heading">
+        <h2 id="meditation-title">아침 묵상 말씀 올리기</h2>
+        <button type="button" id="cancel-meditation" class="close-button" aria-label="닫기">×</button>
+      </div>
+      <label for="meditation-passage">성경 구절 (선택)</label>
+      <input id="meditation-passage" maxlength="100" placeholder="예: 출애굽기 3:4">
+      <label for="meditation-text">묵상 말씀</label>
+      <textarea id="meditation-text" rows="6" maxlength="5000" required></textarea>
+      <p id="meditation-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button type="submit" id="publish-meditation" class="primary-button">공유하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form">
+      <div class="dialog-heading">
+        <h2 id="name-title">내 이름 쓰기</h2>
+        <button type="button" id="cancel-name" class="close-button" aria-label="닫기">×</button>
+      </div>
+      <label for="my-name">이름</label>
+      <input id="my-name" maxlength="40" autocomplete="name" required autofocus>
+      <div class="dialog-actions">
+        <button type="submit" class="primary-button">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="person-dialog" aria-labelledby="person-title">
+    <form id="person-form">
+      <div class="dialog-heading">
+        <h2 id="person-title">청년 추가</h2>
+        <button type="button" id="cancel-person" class="close-button" aria-label="닫기">×</button>
+      </div>
+      <label for="person-name">이름</label>
+      <input id="person-name" required maxlength="40" autocomplete="off" placeholder="청년 이름">
+      <label for="person-topics">기도제목</label>
+      <textarea id="person-topics" rows="5" required maxlength="2000" placeholder="기도제목을 적어 주세요. 여러 개면 한 줄에 하나씩 적을 수 있어요."></textarea>
+      <div class="dialog-actions">
+        <button type="button" id="remove-person" class="text-button remove-button" hidden>삭제</button>
+        <button type="submit" class="primary-button">저장</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
