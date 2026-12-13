@@ -585,6 +585,18 @@ body.home .homev{padding-bottom:8px}
 .rbw::before{filter:saturate(1.3) contrast(1.1) drop-shadow(0 0 10px rgba(255,255,255,.6)) drop-shadow(0 6px 8px rgba(0,0,0,.4))!important;animation:rbglow 2.8s ease-in-out infinite}
 @keyframes rbglow{0%,100%{opacity:.95}50%{opacity:1;transform:translateX(-50%) scale(1.015)}}
 @media(prefers-reduced-motion:reduce){.hcards .hc::before,.rbw::before{animation:none}}
+/* 입장 글씨: 3D 블록 글씨 */
+.hcards .hent{font-size:clamp(26px,7vw,40px)!important;letter-spacing:.03em;-webkit-text-stroke:2px #3a1d00;paint-order:stroke fill;
+ background:linear-gradient(180deg,#fffbe6 0%,#ffe066 45%,#ffb300 55%,#ff8c00 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;
+ filter:drop-shadow(1px 1px 0 #7a3e00) drop-shadow(1px 1px 0 #7a3e00) drop-shadow(1px 1px 0 #6a3400) drop-shadow(1px 1px 0 #5a2c00) drop-shadow(1px 2px 0 #4a2400) drop-shadow(0 6px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,214,90,.7));
+ text-shadow:none!important;transform:perspective(400px) rotateX(12deg);animation:entbob 2.2s ease-in-out infinite}
+.hcards .hc.h .hent{background:linear-gradient(180deg,#fff0f6 0%,#ff9ec7 45%,#ff4f9a 55%,#d6006e 100%);-webkit-background-clip:text;background-clip:text;animation-delay:1.1s}
+.hcards .hc.a .hent{background:linear-gradient(180deg,#eefbff 0%,#8fdcff 45%,#2f9bff 55%,#0057b8 100%);-webkit-background-clip:text;background-clip:text}
+@keyframes entbob{0%,100%{transform:perspective(400px) rotateX(12deg) translateY(0)}50%{transform:perspective(400px) rotateX(12deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.hcards .hent{animation:none}}
+.hcards .hent{font-size:clamp(30px,8.2vw,46px)!important;-webkit-text-stroke:5px #fff!important}
+.hcards .hent,.hcards .hc.a .hent,.hcards .hc.h .hent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-stroke:6px #fff!important;paint-order:stroke fill}
+.hcards .hc.a .hent{color:#1f7fe0!important}.hcards .hc.h .hent{color:#ff2d8a!important}
 </style>
 
 <div class="app">
