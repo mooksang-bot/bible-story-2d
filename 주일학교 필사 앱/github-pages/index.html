@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta http-equiv="Cache-Control" content="no-cache"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>주일학교 필사 출석부</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Gowun+Batang:wght@400;700&family=Jua&family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -1047,4 +1047,11 @@ btn.onclick=e=>{e.stopPropagation();on=!on;localStorage.setItem('bgmOff',on?'0':
 const start=()=>{if(on&&au.paused)au.play().catch(()=>{})};document.addEventListener('pointerdown',start,true);document.addEventListener('keydown',start,true);
 document.addEventListener('input',e=>{if(e.target&&e.target.tagName==='TEXTAREA'){au.volume=V*.3;clearTimeout(dt);dt=setTimeout(()=>au.volume=V,1500)}},true);
 document.addEventListener('visibilitychange',()=>{document.hidden?au.pause():start()})})();
+</script><script>
+/* 새 버전 자동 반영: 홈 화면에 추가한 앱도 열 때·돌아올 때마다 version.txt 를 확인해서 바뀌었으면 새로고침.
+   BUILD 는 deploy.sh 가 배포 때 채움(로컬 파일에선 검사 안 함). */
+(()=>{const BUILD='__BUILD__';if(BUILD.startsWith('__'))return;let busy=false;
+const check=async()=>{if(busy||document.hidden)return;busy=true;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();
+ if(r.ok&&v&&v!==BUILD&&/^\d+$/.test(v))location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}busy=false};
+check();document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()});setInterval(check,60000)})();
 </script></body></html>
