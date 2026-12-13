@@ -545,8 +545,23 @@ body::before{background:linear-gradient(180deg,rgba(6,9,21,.45),rgba(6,9,21,.6))
 .hc,.hc.h{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;padding:10px 6px 12px!important}
 .hc::before{display:none}.hc .hbg{display:none!important}
 /* 첫 화면: 글씨 없이 그림만 (카드 누르면 입장은 그대로) */
-body.home .top h1,body.home .hnote,body.home .hc .hs,body.home .hc .hn,body.home .hverse{display:none!important}
+body.home .top h1{display:none!important}
 body.home .tabs,body.home .top{display:none!important}
+/* 첫 화면 스케치 배치 */
+body.home .homev{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0}
+.rbw{position:relative;flex:none;padding:58px 10px 4px;text-align:center;overflow:hidden}
+.rbw::before{content:"";position:absolute;left:50%;top:6px;width:min(560px,96%);aspect-ratio:2/1;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;
+ background:radial-gradient(circle at 50% 100%,transparent 0 52%,#8f5bff 52% 57%,#2f7bff 57% 62%,#2ec27e 62% 67%,#ffd500 67% 72%,#ff9f1c 72% 77%,#e3000b 77% 82%,transparent 82%);opacity:.95;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.rbw .hverse{position:relative;margin:0 auto;max-width:520px}
+body.home .hcards{flex:1!important}
+.hcards .hc{display:block;pointer-events:none}
+.hent{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;padding-bottom:6px}
+.hent .go{margin:0;font-size:clamp(18px,5vw,26px)!important}
+.hent .hent-t{--c:var(--bB);--cd:var(--bBd)}
+.hent .hent-y{--c:var(--bR);--cd:var(--bRd)}
+.rbw{padding:clamp(40px,9vw,70px) 10px 0}
+.rbw .hverse{background:rgba(6,9,21,.35)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;color:#fff!important;text-shadow:0 2px 4px #000!important;padding:.3em .8em!important;display:inline-block;font-size:clamp(15px,4vw,21px)!important}
+.rbw .hverse span{color:#ffd84a!important}
 </style>
 
 <div class="app">
@@ -717,16 +732,19 @@ function bindKeys(){document.querySelectorAll('[data-key]').forEach(b=>b.onclick
 const SPARK=[[74,5,18,0],[90,22,22,.6,'w'],[62,38,14,1.2],[84,50,24,.3],[36,46,12,1.6,'w'],[70,66,18,.9],[90,74,12,1.9,'w'],[50,58,10,2.1],[12,40,14,1.3]].map(([x,y,sz,d,w])=>`<i class="sp ${w||''}" style="left:${x}%;top:${y}%;--s:${sz}px;--d:${d}s">✦</i>`).join('');
 function renderHome(){
   $('v-master').classList.remove('fit');
-  const wd=weekDays(0);
-  $('v-master').innerHTML=`<div class="homev">${status()}<p class="hnote">이번 주 ${md(wd[0])} – ${md(wd[6])}</p>
-  <div class="hcards">${Object.entries(G).map(([k,g])=>{const s=weekStats(k,0);return `<button class="hc ${g.cls}" data-open="${k}" aria-label="${g.name} 입장">
-    <span class="hbg"><i class="cld c1"></i><i class="cld c2"></i><i class="sun"></i></span>${SPARK}
-    ${S.photos[k]?`<span class="ring"><img class="face" alt="${g.lead} 사진" src="${esc(S.photos[k])}"></span>`:''}
-    <span class="hgap"></span>
-    <span class="hn" aria-label="${g.name}">${[...g.name].map((c,i)=>c===' '?'<i class="sp0"> </i>':`<i aria-hidden="true" style="--d:${i*.12}s">${c}</i>`).join('')}</span>
-    <span class="hs"><b>${s.people}</b> / ${s.total}명<i class="hsw"> · </i><em class="hsl">이번 주 참여</em></span></button>`}).join('')}</div>
-  <p class="hverse">노아가 그와 같이 하되<br>하나님이 자기에게 명하신 대로 다 준행하였더라 <span>(창 6:22)</span></p></div>`;
-  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openGroup(b.dataset.open));
+  /* 마스터님 스케치(2026-12-14): 위 무지개+말씀, 가운데 그림 두 칸, 아래 선생님 입장·친구들 입장 */
+  $('v-master').innerHTML=`<div class="homev">${status()}
+  <div class="rbw"><p class="hverse">노아가 그와 같이 하되<br>하나님이 자기에게 명하신 대로<br>다 준행하였더라 <span>(창 6:22)</span></p></div>
+  <div class="hcards" aria-hidden="true"><span class="hc a"></span><span class="hc h"></span></div>
+  <div class="hent"><button class="go hent-t" data-enter="leader">선생님 입장</button><button class="go hent-y" data-enter="youth">친구들 입장</button></div></div>`;
+  document.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>openEnter(b.dataset.enter));
+}
+/* 입장 버튼 → 반 고르기 → (이미 들어와 있으면 바로) 비밀번호 */
+function openEnter(r){
+  $('panel').innerHTML=`<div class="ph"><h3>${r==='leader'?'선생님 입장':'친구들 입장'}</h3><button class="x" id="p-x">닫기</button></div>
+  <div class="login"><p class="note" style="margin:0">어느 반인가요?</p>${Object.entries(G).map(([k,g])=>`<button class="choose ${g.cls}" data-g="${k}"><b>${g.short}</b><span>${g.lead}</span></button>`).join('')}</div>`;
+  $('p-x').onclick=closeSheet;$('sheet').hidden=false;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(canEnter(g)){closeSheet();openGroup(g)}else{S.login={g,err:'',r};renderLogin()}});
 }
 function renderMasterKey(){
   $('v-admin').innerHTML=`<form class="login" id="master-form">
