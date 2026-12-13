@@ -544,6 +544,9 @@ body::before{background:linear-gradient(180deg,rgba(6,9,21,.45),rgba(6,9,21,.6))
  padding:1.2% 1.4% 1.2% 1.4%;column-gap:2.2%!important;border-radius:14px}
 .hc,.hc.h{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;padding:10px 6px 12px!important}
 .hc::before{display:none}.hc .hbg{display:none!important}
+/* 첫 화면: 글씨 없이 그림만 (카드 누르면 입장은 그대로) */
+body.home .top h1,body.home .hnote,body.home .hc .hs,body.home .hc .hn,body.home .hverse{display:none!important}
+body.home .tabs,body.home .top{display:none!important}
 </style>
 
 <div class="app">
@@ -620,6 +623,8 @@ $('t-write').onclick=()=>setTab('write');$('t-admin').onclick=()=>setTab('admin'
 (()=>{const h=location.hash;if(h==='#admin-device')localStorage.setItem('adminDevice','1');if(h==='#no-admin')localStorage.removeItem('adminDevice');
 if(h==='#admin-device'||h==='#no-admin')history.replaceState(null,'',location.pathname+location.search);
 if(localStorage.getItem('adminDevice')!=='1')$('t-admin').hidden=true})();
+/* 첫 화면엔 탭이 없으므로, 등록한 컴퓨터는 주소 끝 #master 로 마스터 창을 연다 */
+const goMaster=()=>{if(location.hash==='#master'&&localStorage.getItem('adminDevice')==='1'){history.replaceState(null,'',location.pathname+location.search);setTab('admin')}};addEventListener('hashchange',goMaster);setTimeout(goMaster,0);
 function renderChrome(){
   $('t-write').hidden=!canWriteTab();$('t-rank').hidden=!canWriteTab();
   if(!canWriteTab()&&(S.tab==='write'||S.tab==='rank')){setTab('master');return}
