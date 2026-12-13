@@ -567,6 +567,11 @@ body.home .hcards{flex:1!important}
 .hent .go:active{transform:scale(.95)}
 /* 무지개: 블록 무지개 그림 */
 .rbw::before{background:url(assets/rainbow-brick.png) center bottom/100% 100% no-repeat!important;border-radius:0!important;aspect-ratio:auto!important;height:calc(100% - 4px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))!important}
+/* 입장 글씨를 그림 칸 안 아래쪽에, 칸은 세로로 끝까지 */
+.hcards .hc{display:flex!important;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:auto!important;cursor:pointer;padding:0 6px 7%!important}
+.hcards .hent{display:block;font-family:var(--bk)!important;font-size:clamp(22px,6vw,34px);color:#fff;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.85),0 0 18px rgba(255,214,90,.7);white-space:nowrap}
+.hcards .hc:active .hent{transform:scale(.95)}
+body.home .homev{padding-bottom:8px}
 </style>
 
 <div class="app">
@@ -740,8 +745,7 @@ function renderHome(){
   /* 마스터님 스케치(2026-12-14): 위 무지개+말씀, 가운데 그림 두 칸, 아래 선생님 입장·친구들 입장 */
   $('v-master').innerHTML=`<div class="homev">${status()}
   <div class="rbw"><p class="hverse">노아가 그와 같이 하되<br>하나님이 자기에게 명하신 대로<br>다 준행하였더라 <span>(창 6:22)</span></p></div>
-  <div class="hcards" aria-hidden="true"><span class="hc a"></span><span class="hc h"></span></div>
-  <div class="hent"><button class="go hent-t" data-enter="leader">선생님 입장</button><button class="go hent-y" data-enter="youth">친구들 입장</button></div></div>`;
+  <div class="hcards"><button class="hc a" data-enter="leader"><span class="hent">선생님 입장</span></button><button class="hc h" data-enter="youth"><span class="hent">친구들 입장</span></button></div></div>`;
   document.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>openEnter(b.dataset.enter));
 }
 /* 입장 버튼 → 반 고르기 → (이미 들어와 있으면 바로) 비밀번호 */
