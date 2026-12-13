@@ -67,7 +67,7 @@
     .leadership { width: min(100%, 230px); margin-inline: auto; }
     .primary { background: #234f40; border-color: #234f40; color: #fff; }
     .portrait {
-      --portrait-size: 93.15px;
+      --portrait-size: 111.78px;
       display: grid;
       place-items: center;
       inline-size: var(--portrait-size);
@@ -108,7 +108,7 @@
     .portrait-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .primary .portrait { background: #366452; color: #fff; }
     .photo-status:not(:empty) { margin-top: 8px; font-size: 0.875rem; color: var(--muted); }
-    .name { margin-top: 7px; font-size: 1.133rem; font-weight: 800; }
+    .name { margin-top: 7px; font-size: 1.36rem; font-weight: 800; }
     .role { margin-top: 3px; color: var(--muted); font-size: 0.875rem; }
     .stem { width: 1px; height: 15px; margin-inline: auto; background: var(--line); }
 
@@ -122,6 +122,13 @@
       color: var(--ink);
     }
     .profile-dialog::backdrop { background: rgb(20 37 30 / 50%); }
+    #profile-dialog { width: min(600px, calc(100% - 28px)); }
+    #profile-details { min-height: 170px; padding: 14px 16px; font-size: 1.26rem; line-height: 1.8; overflow: hidden; word-break: keep-all; overflow-wrap: break-word; }
+    .profile-dialog { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 640px) {
+      #profile-dialog { width: calc(100% - 16px); max-height: calc(100% - 16px); padding: 14px; }
+      #profile-details { font-size: 1.32rem; }
+    }
     .dialog-header, .dialog-actions { display: flex; align-items: center; gap: 10px; }
     .dialog-header { justify-content: space-between; margin-bottom: 14px; }
     .dialog-header h2 { font-size: 1.15rem; }
@@ -150,6 +157,30 @@
       max-height: min(780px, calc(100% - 24px));
     }
     .roster-dialog[open] { display: flex; flex-direction: column; }
+    .dept-body { overflow: auto; }
+    .dept-body h3 { margin: 14px 0 8px; font-size: 1.05rem; color: var(--accent); }
+    .dept-body h3:first-child { margin-top: 0; }
+    .dept-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .dept-people button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 12px 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+    .dept-people button:hover { background: var(--soft); }
+    .dept-empty { color: var(--muted); }
+    .dept-people .pastor-photo { width: 101px; height: 101px; }
+    .dept-people strong { font-size: 1.1rem; }
+    .dept-people small { color: var(--muted); font-size: 0.9rem; }
+    .photo-peek { position: fixed; z-index: 1000; width: 300px; height: 300px; padding: 4px; border-radius: 14px; background: var(--card); box-shadow: 0 10px 40px rgb(0 0 0 / 45%); pointer-events: none; }
+    .photo-peek img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+    .leader-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .leader-row[hidden] { display: none; }
+    .pastor-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .pastor-card .card-tag { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+    .pastor-card button { padding: 4px 10px; }
+    .pastor-card input { width: 100%; max-width: 160px; padding: 4px 8px; text-align: center; border: 1px solid var(--line); border-radius: 8px; }
+    button.pastor-photo { padding: 0; border: 0; cursor: pointer; }
+    @media (max-width: 640px) { .leader-row { grid-template-columns: 1fr; } }
+    .pastor-photo { flex: none; width: 115px; height: 115px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--soft); color: var(--muted); font-size: 0.8rem; }
+    .pastor-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .pastor-card h3 { font-size: 1.05rem; }
+    .pastor-card ul { margin: 6px 0 0; padding-left: 18px; }
     .roster-dialog [hidden] { display: none; }
     .roster-heading p { margin-top: 3px; color: var(--muted); font-size: 0.875rem; }
     .roster-list {
@@ -204,12 +235,13 @@
     .person-photo-tools { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; }
     .person-photo-tools button.person-photo {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 125px;
+      height: 125px;
       padding: 0;
-      border-radius: 12px;
+      border-radius: 50%;
     }
     .person-photo img {
+      object-position: center 25%;
       display: block;
       width: 100%;
       height: 100%;
@@ -260,6 +292,8 @@
       border-top: 1px solid var(--line);
     }
     .departments > li { position: relative; display: grid; }
+    .departments .role { font-size: 1.3125rem; }
+    .leadership .role { font-size: 1.4rem; }
     .departments > li::before {
       content: "";
       position: absolute;
@@ -281,9 +315,12 @@
       font-size: 1.092rem;
       text-align: center;
     }
+    .elders li:has(button) { padding: 0; }
+    .elders button { width: 100%; padding: 9px 6px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .elders button:hover { color: var(--ink); background: var(--soft); }
     .districts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .district {
-      --district-portrait-size: 99.36px;
+      --district-portrait-size: 119.23px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -339,7 +376,11 @@
       font: inherit;
       overflow-wrap: anywhere;
     }
-    .training-card a {
+    .training-card .training-photo { justify-self: center; margin-top: 4px; }
+    .training-card .training-photo .portrait { padding: 0; min-height: 0; overflow: hidden; }
+    .training-card .training-photo .portrait-edit { display: inline-block; min-height: 0; color: inherit; }
+    .training-card .training-name { display: grid; place-items: center; min-height: 42px; }
+    .training-card :is(a, .training-name) {
       font-size: 1.1rem;
       font-weight: 800;
       text-underline-offset: 0.25em;
@@ -412,7 +453,7 @@
       .departments::before { top: -15px; height: 15px; }
       .departments::after, .departments > li::before { content: none; }
       .profile { padding-inline: 6px; }
-      .name { font-size: 1.056rem; }
+      .name { font-size: 1.267rem; }
       .elders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .districts { grid-template-columns: 1fr; gap: 8px; }
       .training-classes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -449,7 +490,25 @@
     .training-table [data-state="U"] { background: #4a0d16; color: #ff9aa6; }
     input, select, textarea { background: #120e15; color: var(--ink); border-color: var(--line); }
     input:focus, select:focus, textarea:focus { border-color: var(--arc); box-shadow: 0 0 0 3px rgba(94,231,255,.22); outline: none; }
+    #dept-dialog.youth { font-size:18px; max-height:calc(100dvh - 16px); }
+    .youth .dept-body { overflow:visible; }
+    .youth .dept-people.heads { display:grid; grid-template-columns:160px 160px minmax(0,1fr); gap:12px; align-items:start; }
+    .heads li { display:grid; gap:0; }
+    .heads section { border:1px solid var(--line); border-radius:12px; padding:10px; min-width:0; }
+    .heads .info { min-height:44px; margin-top:5px; padding:6px; color:var(--accent); }
+    .officers { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .officers button { overflow-wrap:anywhere; }
+    .officers .pastor-photo { width:70px; height:70px; }
+    .youth-link { display:block; padding:14px 8px; border:1px solid var(--accent); border-radius:10px; color:var(--accent); text-align:center; text-decoration:none; background:var(--soft); }
+    .youth-link:last-child { margin-top:12px; font-weight:700; }
+    @media(max-width:740px) {
+      .youth .dept-people.heads { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .heads li.officers-li { grid-column:1 / -1; }
+      .officers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
   </style>
+  <link rel="stylesheet" href="bling.css">
+  <script defer src="bling.js"></script>
 </head>
 <body>
   <header class="top">
@@ -469,8 +528,9 @@
       <ul class="tree">
         <li>
           <div class="profile leadership primary">
-            <button class="portrait" type="button" data-photo="yu" data-profile="약력" aria-label="유준모 목사 약력 보기" aria-haspopup="dialog">사진</button>
-            <p class="name">유준모 목사</p>
+            <button class="portrait" type="button" data-photo="yu" data-profile="담임목사" aria-label="류준모 목사 담임목사 보기" aria-haspopup="dialog">사진</button>
+            <p class="name">류준모 목사</p>
+            <p class="role">담임목사</p>
           </div>
           <div class="stem" aria-hidden="true"></div>
           <ul class="tree">
@@ -484,9 +544,8 @@
                 <li>
                   <div class="profile">
                     <div class="portrait-tools">
-                      <a class="portrait" data-photo="kim-byeonggu"
-                         href="https://claude.ai/artifact/KfFYrHwdX6Tbvpzn1sKCek" target="_blank" rel="noopener noreferrer"
-                         aria-label="김병구 목사 · 아론과 훌 청년부 웹 열기 (새 탭)">사진</a>
+                      <button class="portrait" type="button" data-photo="kim-byeonggu" data-dept="youth"
+                              aria-label="아론과 훌 청년부 부장·교사 보기" aria-haspopup="dialog">사진</button>
                       <button class="portrait-edit" type="button" aria-label="김병구 목사 사진 편집">편집</button>
                     </div>
                     <p class="name">김병구 목사</p>
@@ -495,21 +554,33 @@
                 </li>
                 <li>
                   <div class="profile">
-                    <button class="portrait" type="button" data-photo="park" aria-label="박인찬 목사 사진 올리기">사진</button>
+                    <div class="portrait-tools">
+                      <button class="portrait" type="button" data-photo="park" data-dept="student"
+                              aria-label="학생부 부장·교사 보기" aria-haspopup="dialog">사진</button>
+                      <button class="portrait-edit" type="button" aria-label="박인찬 목사 사진 편집">편집</button>
+                    </div>
                     <p class="name">박인찬 목사</p>
                     <p class="role">학생부</p>
                   </div>
                 </li>
                 <li>
                   <div class="profile">
-                    <button class="portrait" type="button" data-photo="song" aria-label="송수경 전도사 사진 올리기">사진</button>
+                    <div class="portrait-tools">
+                      <button class="portrait" type="button" data-photo="song" data-dept="children"
+                              aria-label="아동부 부장·교사 보기" aria-haspopup="dialog">사진</button>
+                      <button class="portrait-edit" type="button" aria-label="송수경 전도사 사진 편집">편집</button>
+                    </div>
                     <p class="name">송수경 전도사</p>
                     <p class="role">아동부</p>
                   </div>
                 </li>
                 <li>
                   <div class="profile">
-                    <button class="portrait" type="button" data-photo="kim-yeonghyeon" aria-label="김영현 간사 사진 올리기">사진</button>
+                    <div class="portrait-tools">
+                      <button class="portrait" type="button" data-photo="kim-yeonghyeon" data-dept="infant"
+                              aria-label="영·유아부 부장·교사 보기" aria-haspopup="dialog">사진</button>
+                      <button class="portrait-edit" type="button" aria-label="김영현 간사 사진 편집">편집</button>
+                    </div>
                     <p class="name">김영현 간사</p>
                     <p class="role">영·유아부</p>
                   </div>
@@ -595,6 +666,26 @@
       </div>
       <button id="close-roster" type="button" autofocus>닫기</button>
     </header>
+    <div class="leader-row" id="pastor-card" hidden>
+      <section class="pastor-card" aria-label="담당 사역자">
+        <span class="card-tag">담당 사역자</span>
+        <button class="pastor-photo" id="pastor-photo" type="button" aria-label="담당 사역자 사진 올리기"></button>
+        <h3 id="pastor-name"></h3>
+        <ul id="pastor-duties"></ul>
+      </section>
+      <section class="pastor-card" data-leader="leader" aria-label="교구장">
+        <span class="card-tag"></span>
+        <button class="pastor-photo" type="button"></button>
+        <input type="text" maxlength="30" placeholder="이름 입력">
+        <button type="button" class="leader-info">사진·정보 기록</button>
+      </section>
+      <section class="pastor-card" data-leader="deputy" aria-label="부교구장">
+        <span class="card-tag"></span>
+        <button class="pastor-photo" type="button"></button>
+        <input type="text" maxlength="30" placeholder="이름 입력">
+        <button type="button" class="leader-info">사진·정보 기록</button>
+      </section>
+    </div>
     <ol class="roster-list" id="roster-list" aria-label="구역별 명단" role="list" tabindex="0"></ol>
     <div class="dialog-actions roster-actions" id="roster-actions">
       <button id="roster-add" type="button">추가</button>
@@ -614,6 +705,16 @@
       </div>
     </form>
     <p class="photo-status" id="roster-status" role="status"></p>
+  </dialog>
+  <dialog class="profile-dialog roster-dialog" id="dept-dialog" aria-labelledby="dept-title">
+    <header class="dialog-header">
+      <div class="roster-heading">
+        <h2 id="dept-title"></h2>
+        <p id="dept-pastor"></p>
+      </div>
+      <button id="close-dept" type="button" autofocus>닫기</button>
+    </header>
+    <div class="dept-body" id="dept-body"></div>
   </dialog>
   <dialog class="profile-dialog" id="person-dialog" aria-labelledby="person-title">
     <header class="dialog-header">
@@ -686,7 +787,9 @@
     </div>
     <p class="photo-status" id="training-status" role="status"></p>
   </dialog>
-  <script src="훈련반.js" defer></script>
+  <script src="shared-db.js"></script>
+  <script src="youth-crypto.js"></script>
+  <script src="훈련반.js"></script>
   <script src="교인정보.js"></script>
   <script src="구역명단.js"></script>
   <script>
@@ -697,16 +800,45 @@
     const profileDetails = document.querySelector('#profile-details');
     const profileStatus = document.querySelector('#profile-status');
     const profilePhoto = document.querySelector('#choose-profile-photo');
+    const openPerson = mountPersonProfiles(document.querySelector('#person-dialog'));
     const openDistrictRoster = mountDistrictRoster(
       document.querySelector('#roster-dialog'),
       document.querySelectorAll('[data-district-total]'),
-      mountPersonProfiles(document.querySelector('#person-dialog'))
+      openPerson
     );
+    for (const li of document.querySelectorAll('.elders li')) {
+      const name = li.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', () => openPerson({ id: personKey(name), name }, null, '시무장로'));
+      li.replaceChildren(button);
+    }
     const storageKey = button => 'church-org:photo:' + button.dataset.photo;
     const detailsKey = button => 'church-org:details:' + button.dataset.photo;
     const pendingPhotos = new WeakMap();
     let selectedPhoto;
     let selectedProfile;
+
+    // 누구에게나 보이는 기본 사진 (photos 폴더, 얼굴 중심 정사각형)
+    // 파일 사진이 이 날짜 뒤에 직접 올린 사진보다 우선 (휴대폰에 남은 예전 사진 무시)
+    const DEFAULT_PHOTOS_TIME = Date.parse('2026-12-13T12:24:36Z');
+    const uploadedAfterDefault = button => {
+      try { return Number(localStorage.getItem('church-org:photo-time:' + button.dataset.photo)) > DEFAULT_PHOTOS_TIME; } catch { return false; }
+    };
+    const defaultPhotos = { yu: 'photos/yu.jpg?v=2', park: 'photos/park.jpg', jang: 'photos/jang.jpg?v=2', 'kim-byeonggu': 'photos/kim-byeonggu.jpg', song: 'photos/song.jpg', 'kim-yeonghyeon': 'photos/kim-yeonghyeon.jpg', 'training-1': 'photos/yu.jpg?v=2', 'training-3': 'photos/park.jpg', 'training-4': 'photos/jang.jpg?v=2', 'training-5': 'photos/park.jpg' };
+
+    // 누구에게나 보이는 기본 소개 글 (브라우저에 저장한 글이 있으면 그게 우선)
+    const defaultDetails = {
+      yu: `주 예수를 믿으라 그리하면 너와 네 집이 구원을 받으리라 (행 16:31)
+
+[인사말]
+주님의 이름으로 만나 뵙게되어 진심으로 반갑습니다.
+저는 세계로중앙교회 담임목사 류준모 입니다.
+예수 그리스도를 믿고 주안에서 여러분의 가정과 경내가 행복하시고
+주안에서 평강하시기를 기도드립니다.`
+    };
 
     function showPhoto(button, source) {
       const image = new Image();
@@ -718,6 +850,13 @@
       }
     }
 
+    // 글 내용이 모두 보이도록 칸 높이를 글 길이에 맞춤
+    function fitDetails() {
+      profileDetails.style.height = 'auto';
+      profileDetails.style.height = profileDetails.scrollHeight + 4 + 'px';
+    }
+    profileDetails.addEventListener('input', fitDetails);
+
     function openProfile(button) {
       const label = button.dataset.profile;
       const name = button.nextElementSibling.textContent;
@@ -728,13 +867,293 @@
       profileDetails.value = '';
       profileStatus.textContent = '';
       try {
-        profileDetails.value = localStorage.getItem(detailsKey(button)) ?? '';
+        profileDetails.value = localStorage.getItem(detailsKey(button)) || defaultDetails[button.dataset.photo] || '';
       } catch {
         profileStatus.textContent = '이 브라우저의 저장 공간을 사용할 수 없습니다.';
       }
       profilePhoto.textContent = button.querySelector('img') ? '사진 바꾸기' : '사진 올리기';
       profileDialog.showModal();
+      fitDetails();
     }
+
+    // 교구장 정보: 조직도에 적힌 담당 내용 그대로
+    const districtPastors = {
+      1: { name: '김병구 목사', photo: 'kim-byeonggu', duties: ['1교구 담당 (1구역~10구역)', '아론과 훌 청년부 담당'] },
+      2: { name: '박인찬 목사', photo: 'park', duties: ['2교구 담당 (11구역~20구역)', '학생부 담당'] }
+    };
+    function showPastor(district) {
+      const pastor = districtPastors[district];
+      const card = document.querySelector('#pastor-card');
+      card.hidden = !pastor;
+      if (!pastor) return;
+      const img = document.querySelector(`[data-photo="${pastor.photo}"] img, [data-photo="district-${district}"] img`);
+      const photo = document.querySelector('#pastor-photo');
+      if (img) {
+        const copy = new Image();
+        copy.alt = pastor.name + ' 사진';
+        copy.src = img.src;
+        photo.replaceChildren(copy);
+      } else {
+        photo.textContent = '사진 없음';
+      }
+      photo.onclick = () => {
+        const source = document.querySelector(`[data-photo="${pastor.photo}"]`);
+        document.querySelector('#roster-dialog').append(photoFile);
+        choosePhoto(source, document.querySelector('#roster-status'));
+      };
+      for (const card of document.querySelectorAll('[data-leader]')) showLeader(card, district);
+      document.querySelector('#pastor-name').textContent = pastor.name;
+      document.querySelector('#pastor-duties').replaceChildren(...pastor.duties.map(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        return li;
+      }));
+    }
+
+    // 부서별 부장·교사 명단 — 마스터님이 부서마다 점검하며 채워 넣음
+    const departments = {
+      youth:    { title: '아론과 훌 청년부', pastor: '김병구 목사', heads: [{ name: '신상미 부장', note: '아론 25~39' }, { name: '김은경 부장', note: '훌 20~24' }], teachers: [] },
+      student:  { title: '학생부', pastor: '박인찬 목사', heads: [], teachers: [] },
+      children: { title: '아동부', pastor: '송수경 전도사', heads: [], teachers: [] },
+      infant:   { title: '영·유아부', pastor: '김영현 간사', heads: [], teachers: [] }
+    };
+    const deptDialog = document.querySelector('#dept-dialog');
+    document.querySelector('#close-dept').addEventListener('click', () => deptDialog.close());
+    let currentDept;
+    async function youthOfficers() {
+      const password = youthCrypto.remembered();
+      if (!password) return null;
+      try {
+        const db = createSharedDb('youth');
+        const check = await db.collection('meta').doc('check').get();
+        if (!check.exists) return null;
+        const key = await youthCrypto.unlock(password, check.data());
+        const members = await db.collection('members').get();
+        return await Promise.all(members.docs.map(doc => youthCrypto.decrypt(key, doc.data())));
+      } catch { return null; }
+    }
+
+    function officerBox(group, records) {
+      const box = document.createElement('section');
+      box.innerHTML = '<h3>아론과 훌 청년부 임원진</h3><a class="youth-link" href="youth.html?tab=명단">비밀번호 입력 후 표시</a>';
+      records.then(members => {
+        if (!members) return;
+        const grid = document.createElement('div');
+        grid.className = 'officers';
+        for (const role of ['회장','총무','서기','회계']) {
+          const member = members.find(m => (!group || m.group === group) && m.role === role);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.innerHTML = '<span class="pastor-photo">사진</span><span></span><strong></strong>';
+          card.children[1].textContent = role;
+          card.lastChild.textContent = member?.name || '미등록';
+          if (member?.photo) {
+            const img = new Image();
+            img.src = member.photo;
+            img.alt = '';
+            card.firstChild.replaceChildren(img);
+          }
+          if (member) {
+            const detail = document.createElement('span');
+            detail.hidden = true;
+            detail.textContent = [member.group, member.team, member.phone, member.birth, member.job].filter(Boolean).join(' · ');
+            card.append(detail);
+            card.setAttribute('aria-expanded','false');
+            card.onclick = () => {
+              detail.hidden = !detail.hidden;
+              card.setAttribute('aria-expanded', String(!detail.hidden));
+            };
+          } else card.onclick = () => location.href = 'youth.html?group=' + group;
+          grid.append(card);
+        }
+        box.lastChild.replaceWith(grid);
+      });
+      return box;
+    }
+
+    function openDept(key) {
+      deptDialog.classList.toggle('youth', key === 'youth');
+      const officers = key === 'youth' ? youthOfficers() : null;
+      currentDept = key;
+      const dept = departments[key];
+      document.querySelector('#dept-title').textContent = dept.title;
+      document.querySelector('#dept-pastor').textContent = '담당 ' + dept.pastor;
+      const body = document.querySelector('#dept-body');
+      body.replaceChildren();
+      for (const [heading, role, names] of [['부장', '부장', dept.heads], ['교사', '교사', dept.teachers]]) {
+        const h = document.createElement('h3');
+        h.textContent = heading + ' (' + names.length + '명)';
+        body.append(h);
+        if (!names.length) {
+          const p = document.createElement('p');
+          p.className = 'dept-empty';
+          p.textContent = '아직 등록된 ' + heading + (heading === '교사' ? '가' : '이') + ' 없습니다.';
+          body.append(p);
+          continue;
+        }
+        const ul = document.createElement('ul');
+        const youthHeads = officers && role === '부장';
+        ul.className = youthHeads ? 'dept-people heads' : 'dept-people';
+        for (const entry of names) {
+          const { name, note = '' } = typeof entry === 'string' ? { name: entry } : entry;
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          const photo = document.createElement('span');
+          photo.className = 'pastor-photo';
+          photo.textContent = '사진';
+          const label = document.createElement('strong');
+          label.textContent = name;
+          b.append(photo, label);
+          if (note) {
+            const small = document.createElement('small');
+            small.textContent = note;
+            b.append(small);
+          }
+          b.setAttribute('aria-label', name + (note ? ' (' + note + ')' : '') + ' 사진·개인정보 보기');
+          const showInfo = () => openPerson({ id: personKey(name), name }, null, dept.title + ' ' + role + (note ? ' · ' + note : ''));
+          if (youthHeads) {
+            const group = note.split(' ')[0];
+            b.setAttribute('aria-label', name + ' · ' + group + ' 명단 열기');
+            b.onclick = () => location.href = 'youth.html?group=' + group;
+            const head = document.createElement('div');
+            const info = document.createElement('button');
+            info.type = 'button';
+            info.className = 'info';
+            info.textContent = '개인정보';
+            info.onclick = showInfo;
+            head.append(b, info);
+            li.append(head);
+          } else {
+            b.addEventListener('click', showInfo);
+            li.append(b);
+          }
+          leaderPhoto(personKey(name)).then(blob => {
+            if (!blob) return;
+            const image = new Image();
+            image.alt = '';
+            image.src = URL.createObjectURL(blob);
+            photo.replaceChildren(image);
+          });
+          ul.append(li);
+        }
+        if (youthHeads) {
+          // 임원진 박스는 하나만, 김은경 부장 칸 옆에
+          const li = document.createElement('li');
+          li.className = 'officers-li';
+          li.append(officerBox(null, officers));
+          ul.append(li);
+        }
+        body.append(ul);
+      }
+      if (officers) {
+        const link = document.createElement('a');
+        link.className = 'youth-link';
+        link.href = 'youth.html';
+        link.textContent = '📋 예배 현황표 열기';
+        body.append(link);
+      }
+      if (!deptDialog.open) deptDialog.showModal();
+    }
+    document.querySelector('#person-dialog').addEventListener('close', () => {
+      if (deptDialog.open) openDept(currentDept);
+    });
+
+    // 한 사람 = 한 기록: 이름(직분 뗀)으로 사진·정보를 묶어 조직도 모든 자리에 똑같이 보이게 함
+    // shortcut: 이름이 같은 다른 사람은 구분 못 함, 동명이인이 생기면 고유 번호로 바꿀 것
+    function personKey(name) {
+      return 'name:' + name.trim().replace(/\s+/g, ' ')
+        .replace(/\s*(목사|전도사|간사|장로|집사|권사|성도|교구장|부교구장|부장|교사)$/, '');
+    }
+    function portraitName(button) {
+      const photoId = button.dataset.photo;
+      const read = key => { try { return localStorage.getItem(key) ?? ''; } catch { return ''; } };
+      if (photoId.startsWith('district-')) return read(leaderNameKey(photoId.slice(9), 'leader'));
+      if (photoId.startsWith('training-')) {
+        try { return JSON.parse(read('church-org:training:class:' + photoId.slice(9)) || '{}').manager ?? ''; } catch { return ''; }
+      }
+      return button.closest('.profile')?.querySelector('.name')?.textContent ?? '';
+    }
+    function withPeople(mode, action) {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('church-org-people', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('profiles');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction('profiles', mode);
+          const result = action(transaction.objectStore('profiles'));
+          transaction.oncomplete = () => resolve(result.result);
+          transaction.onabort = () => reject(transaction.error);
+        };
+      });
+    }
+    async function savePersonPhoto(name, blob) {
+      const id = personKey(name);
+      const profile = (await withPeople('readonly', store => store.get(id))) ?? {};
+      profile.photo = blob;
+      await withPeople('readwrite', store => store.put(profile, id));
+    }
+    async function refreshPortraits() {
+      for (const button of document.querySelectorAll('[data-photo]')) {
+        const name = portraitName(button);
+        if (!name) continue;
+        try {
+          const profile = await withPeople('readonly', store => store.get(personKey(name)));
+          if (profile?.photo && (!defaultPhotos[button.dataset.photo] || uploadedAfterDefault(button))) showPhoto(button, URL.createObjectURL(profile.photo));
+        } catch {}
+      }
+      if (document.querySelector('#roster-dialog').open && currentDistrict) showPastor(currentDistrict);
+    }
+    document.addEventListener('person-saved', () => refreshPortraits());
+
+    // 교구장·부교구장: 이름은 localStorage, 사진·정보는 교인 정보 창(IndexedDB)에 저장
+    let currentDistrict;
+    const leaderTitle = (district, kind) => district + (kind === 'leader' ? '교구장' : '교구 부교구장');
+    const leaderNameKey = (district, kind) => 'church-org:district-leader:' + district + ':' + kind;
+    function leaderPhoto(id) {
+      return new Promise(resolve => {
+        const request = indexedDB.open('church-org-people', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('profiles');
+        request.onerror = () => resolve(null);
+        request.onsuccess = () => {
+          const get = request.result.transaction('profiles').objectStore('profiles').get(id);
+          get.onsuccess = () => resolve(get.result?.photo ?? null);
+          get.onerror = () => resolve(null);
+        };
+      });
+    }
+    async function showLeader(card, district) {
+      currentDistrict = district;
+      const kind = card.dataset.leader;
+      const title = leaderTitle(district, kind);
+      const input = card.querySelector('input');
+      const photo = card.querySelector('.pastor-photo');
+      card.querySelector('.card-tag').textContent = title;
+      try { input.value = localStorage.getItem(leaderNameKey(district, kind)) ?? ''; } catch { input.value = ''; }
+      input.setAttribute('aria-label', title + ' 이름');
+      input.onchange = () => {
+        try { localStorage.setItem(leaderNameKey(district, kind), input.value.trim()); } catch {}
+        showLeader(card, district);
+        refreshPortraits();
+      };
+      const leaderId = () => input.value.trim() ? personKey(input.value) : 'district:' + district + ':' + kind;
+      const open = () => openPerson({ id: leaderId(), name: input.value.trim() || title }, null, title);
+      card.querySelector('.leader-info').onclick = open;
+      photo.onclick = open;
+      photo.setAttribute('aria-label', title + ' 사진·정보 기록');
+      photo.textContent = '사진 없음';
+      const blob = await leaderPhoto(leaderId());
+      if (blob && currentDistrict === district) {
+        const image = new Image();
+        image.alt = title + ' 사진';
+        image.src = URL.createObjectURL(blob);
+        photo.replaceChildren(image);
+      }
+    }
+    document.querySelector('#person-dialog').addEventListener('close', () => {
+      if (!document.querySelector('#roster-dialog').open) return;
+      for (const card of document.querySelectorAll('[data-leader]')) showLeader(card, currentDistrict);
+    });
 
     function choosePhoto(button, status) {
       selectedPhoto = { button, status };
@@ -769,7 +1188,8 @@
         const context = canvas.getContext('2d');
         context.fillStyle = '#e7efe9';
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2,
+        // 얼굴은 보통 사진 위쪽에 있어 세로 사진은 위에서 25% 지점을 중심으로 자름
+        context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) * 0.25,
           side, side, 0, 0, canvas.width, canvas.height);
         return canvas.toDataURL('image/jpeg', 0.86);
       } finally {
@@ -784,9 +1204,16 @@
       } catch {
         // File previews and browser privacy settings may restrict storage.
       }
-      if (source?.startsWith('data:image/jpeg;base64,')) showPhoto(button, source);
+      if (defaultPhotos[button.dataset.photo] && !uploadedAfterDefault(button)) showPhoto(button, defaultPhotos[button.dataset.photo]);
+      else if (source?.startsWith('data:image/jpeg;base64,')) showPhoto(button, source);
+      if (button.dataset.dept) {
+        button.addEventListener('click', () => openDept(button.dataset.dept));
+      }
       if (button.dataset.district) {
-        button.addEventListener('click', () => openDistrictRoster(Number(button.dataset.district)));
+        button.addEventListener('click', () => {
+          openDistrictRoster(Number(button.dataset.district));
+          showPastor(Number(button.dataset.district));
+        });
       }
       const photoTrigger = button.parentElement.querySelector('.portrait-edit') ?? button;
       photoTrigger.addEventListener('click', () => {
@@ -796,6 +1223,36 @@
         }
         profileDialog.before(photoFile);
         choosePhoto(button, photoStatus);
+      });
+    }
+
+    refreshPortraits();
+
+    // 마우스를 사진에 올리면 크게 보여 줌 (마우스가 있는 기기만)
+    if (matchMedia('(hover: hover)').matches) {
+      const peek = document.createElement('div');
+      peek.className = 'photo-peek';
+      peek.hidden = true;
+      peek.append(new Image());
+      const photoAt = target => target.closest?.('.portrait, .pastor-photo, .person-photo')?.querySelector('img');
+      const place = event => {
+        const size = 308, gap = 18;
+        const x = event.clientX + gap + size > innerWidth ? event.clientX - gap - size : event.clientX + gap;
+        const y = Math.min(Math.max(8, event.clientY - size / 2), innerHeight - size - 8);
+        peek.style.left = Math.max(8, x) + 'px';
+        peek.style.top = y + 'px';
+      };
+      document.addEventListener('pointerover', event => {
+        const img = photoAt(event.target);
+        if (!img) return;
+        (img.closest('dialog') ?? document.body).append(peek);
+        peek.firstChild.src = img.src;
+        peek.hidden = false;
+        place(event);
+      });
+      document.addEventListener('pointermove', event => { if (!peek.hidden) place(event); });
+      document.addEventListener('pointerout', event => {
+        if (photoAt(event.target) && !photoAt(event.relatedTarget ?? document.body)) peek.hidden = true;
       });
     }
 
@@ -825,11 +1282,21 @@
 
       try {
         localStorage.setItem(storageKey(button), thumbnail);
+        localStorage.setItem('church-org:photo-time:' + button.dataset.photo, String(Date.now()));
         notify('사진을 이 브라우저에 저장했습니다.');
       } catch {
         notify('사진을 표시했습니다. 브라우저 저장 공간을 사용할 수 없어 화면을 다시 열면 사라집니다.');
       }
       showPhoto(button, thumbnail);
+      const name = portraitName(button);
+      if (name) {
+        try {
+          await savePersonPhoto(name, await (await fetch(thumbnail)).blob());
+        } catch {}
+        refreshPortraits();
+      } else if (document.querySelector('#roster-dialog').open && currentDistrict) {
+        showPastor(currentDistrict);
+      }
       if (selectedProfile === button) profilePhoto.textContent = '사진 바꾸기';
     });
   </script>

@@ -33,10 +33,13 @@
     }
   }
 
+  // 1기 인원 보고서 기준 기본 담당자 (2반은 미정)
+  const defaultManagers = { 1: '류준모 목사', 3: '박인찬 목사', 4: '장원영 목사', 5: '박인찬 목사' };
+
   function roster(number = activeClass) {
     const saved = read(classKey(number), {});
     return {
-      manager: typeof saved.manager === 'string' ? saved.manager : '',
+      manager: typeof saved.manager === 'string' && saved.manager ? saved.manager : (defaultManagers[number] || ''),
       members: Array.isArray(saved.members)
         ? saved.members.filter(member => typeof member?.id === 'string' && typeof member.name === 'string')
         : [],
@@ -83,7 +86,7 @@
 
   function renderCard(number) {
     const name = roster(number).manager;
-    const managerButton = cards.querySelector('[data-training-class="' + number + '"] button');
+    const managerButton = cards.querySelector('[data-training-class="' + number + '"] > button');
     managerButton.textContent = name ? '담당 ' + name : '담당자 이름 추가';
   }
 
@@ -213,16 +216,25 @@
     const card = element('div');
     card.className = 'training-card';
     card.dataset.trainingClass = number;
-    const classLink = element('a', number + '반');
-    classLink.href = 'training.html?class=' + number;
-    classLink.target = '_blank';
-    classLink.rel = 'noopener noreferrer';
-    classLink.setAttribute('aria-label', number + '반 · 제자 훈련 앱 열기 (새 탭)');
+    const classLink = element('span', number + '반');
+    classLink.className = 'training-name';
+    const tools = element('div');
+    tools.className = 'portrait-tools training-photo';
+    const photo = element('a', '사진');
+    photo.className = 'portrait';
+    photo.dataset.photo = 'training-' + number;
+    photo.href = 'training.html?class=' + number + '&sheet=1';
+    photo.setAttribute('aria-label', number + '반 담당 사역자 · 출석부 열기');
+    const photoEdit = element('button', '편집');
+    photoEdit.type = 'button';
+    photoEdit.className = 'portrait-edit';
+    photoEdit.setAttribute('aria-label', number + '반 담당 사역자 사진 편집');
+    tools.append(photo, photoEdit);
     const managerButton = element('button');
     managerButton.type = 'button';
     managerButton.setAttribute('aria-haspopup', 'dialog');
     managerButton.addEventListener('click', () => openClass(number));
-    card.append(classLink, managerButton);
+    card.append(tools, classLink, managerButton);
     cards.append(card);
     renderCard(number);
   }
