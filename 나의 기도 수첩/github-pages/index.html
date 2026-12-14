@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f5fc">
+  <meta name="theme-color" content="#fffaf0">
   <meta name="app-version" content="">
   <meta name="description" content="아침·점심·저녁마다 청년 한 사람 한 사람을 위해 기도하는 수첩">
   <meta property="og:title" content="나의 기도 수첩">
@@ -12,7 +12,11 @@
   <title>나의 기도 수첩</title>
   <link rel="manifest" href="app.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="shared-db.js" defer></script>
+  <script src="verses.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,7 +24,7 @@
     <div class="header-inner">
       <button type="button" class="brand" id="open-name" aria-haspopup="dialog">
         <span class="brand-mark" aria-hidden="true">✦</span>
-        <span class="brand-label">나의 기도 수첩 <span id="notebook-name" hidden></span></span>
+        <span class="brand-label"><span id="brand-title">나의 기도 수첩</span> <span id="notebook-name" hidden></span></span>
       </button>
       <nav class="navigation" aria-label="주 메뉴">
         <a href="#today" data-page="today" id="prayer-nav"><span aria-hidden="true">✦</span><span id="prayer-nav-label">아침 기도</span></a>
@@ -111,7 +115,7 @@
       </div>
       <section class="card prayer-history" aria-labelledby="history-title">
         <div class="history-heading">
-          <h2 id="history-title">주간 중보기도 기록</h2>
+          <h2 id="history-title">다니엘의 기도 제목</h2>
           <div class="week-controls" role="group" aria-label="기록 주 이동">
             <button type="button" id="previous-week" class="text-button" aria-label="지난주 기록">‹</button>
             <p id="history-week" aria-live="polite"></p>
@@ -119,7 +123,7 @@
           </div>
         </div>
         <ul class="history-list" id="history-list"></ul>
-        <p id="history-empty" class="history-empty" hidden>이 주에 완료한 기도가 없어요.</p>
+        <p id="history-empty" class="history-empty" hidden>이 주에 기도한 말씀 기록이 없어요.</p>
       </section>
     </section>
 

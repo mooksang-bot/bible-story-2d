@@ -691,3 +691,179 @@ form textarea { resize: vertical; }
   .card::before, .journey-copy::before, .card::after, .journey-copy::after, dialog::after,
   .periods button::after { animation: none !important; }
 }
+
+.master-add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;padding:14px 18px;font-size:17px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@media (max-width: 650px){.master-add{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;font-size:16px}}
+.master-add{display:none}
+.navigation .nav-add{color:#fff;background:linear-gradient(135deg,#9b5de5,#7a3fc4);font-weight:700}
+@media (max-width: 650px){.navigation:has(.nav-add) a{width:min(32%,150px)}}
+
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#f6ecff,#fff 45%,#fff2e6)}
+.gate[hidden]{display:none}
+.gate-box{width:min(420px,100%);text-align:center}
+.gate-box h1{font-size:1.7rem;margin:0 0 24px;color:#5b3a99}
+.gate-icons{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gate-icons[hidden],.gate-form[hidden]{display:none}
+.gate-icons button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 8px;border:2px solid #d9c2f2;border-radius:20px;background:#fff;font-size:1.15rem;font-weight:700;color:#4a2f85;cursor:pointer;box-shadow:0 6px 18px #7a4fc42a}
+.gate-icons button span{font-size:2.6rem}
+.gate-form{display:grid;gap:12px}
+.gate-title{font-size:1.2rem;font-weight:700;color:#4a2f85;margin:0}
+.gate-form input{font-size:1.4rem;text-align:center;padding:12px;border:2px solid #d9c2f2;border-radius:14px;letter-spacing:.2em}
+.gate-error{color:#d33;margin:0}
+.gate-actions{display:flex;gap:10px;justify-content:center}
+.gate-back{padding:10px 18px;border:1px solid #d9c2f2;border-radius:12px;background:#fff;cursor:pointer}
+.gate-icons button{white-space:nowrap;font-size:clamp(.95rem,4.2vw,1.15rem);min-width:0}
+.gate-box{box-sizing:border-box}
+.navigation a{white-space:nowrap}
+@media (max-width: 650px){.navigation:has(.nav-add) a{font-size:clamp(.78rem,3.6vw,.95rem);padding-left:6px;padding-right:6px}}
+.history-list li{flex-wrap:wrap}
+.history-verse{flex-basis:100%;font-size:.92rem;line-height:1.5;margin-top:4px;word-break:keep-all}
+.history-verse b{color:#6a3fb0;margin-right:4px}
+
+.prayer-history{display:none!important}
+
+/* ===== 부모님 테마(45~55세): 따뜻한 한지색, 짙은 숲색·금색, 큰 글씨, 반짝임 줄임 ===== */
+:root{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:120%;--ink:#2b2823;--muted:#5d564b;--purple:#2f5d50;--soft-purple:#e8efe9;--line:#e3d9c6;--surface:#fffdf8;background:#f6f0e4}
+body{background:linear-gradient(180deg,#f7f1e5 0%,#f3ecdf 60%,#efe6d4 100%);line-height:1.6}
+h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
+.app-header{background:#fffaf0;border-bottom:2px solid #d9c9a8}
+.navigation a{color:#3f3a31}
+.navigation a[data-active]{color:#fff;background:#2f5d50}
+@media (max-width:650px){.navigation{background:#fffaf0;border-top:2px solid #d9c9a8}}
+.brand-mark{color:#b8893b}
+.card,dialog,.reading,.intercession,.prayer-history{--panel-fill:linear-gradient(180deg,#fffdf8,#fbf6ec)!important;--panel-edge:linear-gradient(120deg,#d9c39a,#efe2c4,#c9a96e)!important;--panel-glow:transparent!important;box-shadow:0 3px 10px rgba(80,60,20,.10)!important}
+.card::after,dialog::after{opacity:0!important;animation:none!important}
+.primary-button{background:linear-gradient(180deg,#3a6e5f,#2f5d50)!important;color:#fff;border:1px solid #234a3f;box-shadow:0 2px 6px rgba(35,74,63,.3)!important;font-weight:700}
+.primary-button:hover{background:#264c41!important}
+.text-button,.close-button{background:#efe7d6;color:#2f5d50}
+.navigation .nav-add{background:linear-gradient(180deg,#c99a45,#b8893b)!important;color:#fff!important}
+dialog::backdrop{background:rgba(40,35,25,.55)}
+input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);font-size:1.05rem}
+.topics li,p{color:var(--ink)}
+.gate{background:linear-gradient(180deg,#f7f1e5,#efe6d4)}
+.gate-box h1{color:#2f5d50}
+.gate-icons button{border:2px solid #d2c3a3;color:#2b2823;background:#fffdf8;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-title{color:#2f5d50}
+.gate-form input{border-color:#d2c3a3}
+/* 기도제목 카드: 저녁 기도 상자와 같은 모양 */
+.people-list .card{--panel-fill:linear-gradient(120deg,#eee5fb,#fcf9ff 65%,#fff1f6)!important;--panel-edge:linear-gradient(115deg,#b79fdf,#f6e8ff,#d7aee9,#ffd7b1)!important;--panel-glow:#e0bcff!important;border-radius:19px}
+.people-list .card::after{opacity:1!important;animation:revert!important}
+.people-list .card h2{color:#634a9a}
+/* 이름 추가 창: 저녁 기도 상자와 같은 모양 */
+#person-dialog{--panel-fill:linear-gradient(120deg,#eee5fb,#fcf9ff 65%,#fff1f6)!important;--panel-edge:linear-gradient(115deg,#b79fdf,#f6e8ff,#d7aee9,#ffd7b1)!important;--panel-glow:#e0bcff!important;border-radius:19px}
+#person-dialog::after{opacity:1!important;animation:revert!important}
+#person-dialog h2,#person-dialog label{color:#634a9a}
+#person-dialog input,#person-dialog textarea{border-color:#d7c3ee;background:#fff}
+#person-dialog .primary-button{background:linear-gradient(125deg,#8556c3,#6640a4 66%,#7f48a0)!important;border-color:#5a3a90}
+/* 아이폰 상단 상태바(시계·노치) 밑으로 제목이 들어가 흐려 보이던 문제: 안전 영역만큼 내림 */
+.app-header{padding-top:calc(env(safe-area-inset-top) + 40px)}
+.brand,.sound-toggle{opacity:1;filter:none;text-shadow:none}
+/* 소리: 글자 대신 스피커 아이콘만 */
+#sound-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sound-toggle{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%}
+.sound-mark{font-size:1.4rem}
+.sound-toggle[aria-pressed="false"]{opacity:.6}
+/* 어른용 큰 글씨: 본문은 크게, 한 줄에 들어가야 하는 메뉴·머리·시간 버튼은 화면 폭에 맞춰 줄임 */
+:root{font-size:137.5%}
+@media (max-width:650px){
+  .brand{font-size:clamp(1rem,5.2vw,1.25rem)}
+  .navigation a{font-size:clamp(.82rem,4.3vw,1.05rem)!important;padding-inline:6px!important;min-width:0}
+  .navigation:has(.nav-add) a{font-size:clamp(.74rem,3.7vw,.95rem)!important}
+  .periods button{font-size:clamp(.8rem,4vw,1rem);padding-inline:4px;min-width:0;overflow-wrap:anywhere}
+  .app-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+p,li,.topics li,#prayer-text p{line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+.card,dialog,.journey-copy{overflow-wrap:break-word}
+/* 글씨체 통일: 본고딕(Noto Sans KR) 한 가지 */
+html,body,button,input,textarea,select,h1,h2,h3,.brand-label,.dialog-heading h2,.gate-box h1,.navigation a,.periods button{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;letter-spacing:-.01em}
+body{-webkit-font-smoothing:antialiased;font-weight:500}
+h1,h2,.brand-label{font-weight:800}
+/* 아래 메뉴 3칸(저녁 기도·기도제목·이름 추가): 모두 녹색, 누르면 네온 빛 */
+.navigation a,.navigation .nav-add{background:linear-gradient(180deg,#3a7d68,#2f5d50)!important;color:#fff!important;border:1px solid #234a3f;transition:box-shadow .2s}
+.navigation a[data-active],.navigation a:active,.navigation a.neon{box-shadow:0 0 6px #7dffb0,0 0 14px #3dff8f,0 0 26px #1fd16b!important;border-color:#9dffc4}
+@keyframes navneon{0%,100%{box-shadow:0 0 6px #7dffb0,0 0 14px #3dff8f}50%{box-shadow:0 0 10px #b5ffd3,0 0 26px #3dff8f,0 0 40px #1fd16b}}
+.navigation a[data-active]{animation:navneon 2s ease-in-out infinite}
+/* 네온 빛이 테두리를 따라 도는 효과 */
+@property --nang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.navigation a{position:relative;isolation:isolate}
+.navigation a::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:3px;pointer-events:none;opacity:0;
+  background:conic-gradient(from var(--nang),transparent 0 70%,#b5ffd3 80%,#3dff8f 88%,#ffffff 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 4px #3dff8f) drop-shadow(0 0 8px #1fd16b);animation:navrun 1.6s linear infinite}
+.navigation a[data-active]::after,.navigation a.neon::after,.navigation a:active::after{opacity:1}
+@keyframes navrun{to{--nang:360deg}}
+.navigation a[data-active]{animation:none;box-shadow:0 0 8px #3dff8f66!important}
+/* 네온 빛 색: 빨강 */
+.navigation a::after{background:conic-gradient(from var(--nang),transparent 0 70%,#ffb3b3 80%,#ff3b3b 88%,#ffffff 92%,transparent 100%)!important;filter:drop-shadow(0 0 4px #ff3b3b) drop-shadow(0 0 8px #e00000)!important}
+.navigation a[data-active],.navigation a:active,.navigation a.neon{box-shadow:0 0 8px #ff3b3b66!important;border-color:#ff9a9a}
+/* 청년 이름 한 줄: 이름은 줄바꿈 없이, 버튼이 많으면 버튼이 아래 줄로 */
+.person-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.person-heading>div:first-child{flex:1 1 auto;min-width:0}
+.person-heading h2,#current-person,.current-person{white-space:nowrap;word-break:keep-all;font-size:clamp(1.05rem,5.4vw,1.4rem)}
+.person-heading .text-button{padding:6px 10px;font-size:.85rem;white-space:nowrap}
+.current-person h3,.person-heading h2{overflow-wrap:normal!important;white-space:nowrap;font-size:clamp(1.2rem,6.2vw,1.8rem)!important}
+/* 삭제할 때 카드가 사라지는 효과 */
+@keyframes vanish{0%{opacity:1;transform:scale(1);max-height:600px}45%{opacity:.4;transform:scale(.92) rotate(-1deg);filter:blur(1px)}100%{opacity:0;transform:scale(.6) translateX(40px);max-height:0;margin:0;padding-top:0;padding-bottom:0;filter:blur(4px)}}
+.card.vanish{animation:vanish .75s ease-in forwards;overflow:hidden;pointer-events:none}
+/* 삭제: 카드가 종이비행기로 접혀 날아감 */
+@keyframes foldplane{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}
+ 40%{clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);transform:rotateX(25deg) scale(.85)}
+ 75%{clip-path:polygon(10% 30%,100% 0,60% 100%,50% 55%);transform:rotate(-12deg) scale(.5)}
+ 100%{clip-path:polygon(0 50%,100% 0,65% 100%,50% 60%);transform:rotate(-20deg) scale(.2);opacity:0}}
+.card.fold{animation:foldplane .9s ease-in forwards;pointer-events:none;transform-origin:center}
+@keyframes collapse{to{max-height:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}}
+.card.collapse{max-height:600px;overflow:hidden;animation:collapse .9s ease forwards;visibility:hidden}
+.paper-plane{position:fixed;z-index:200;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(60,40,10,.3));animation:flyaway 3.2s cubic-bezier(.35,.1,.4,1) forwards}
+@keyframes flyaway{0%{transform:translate(0,0) rotate(-20deg) scale(.6);opacity:0}
+ 10%{opacity:1;transform:translate(0,0) rotate(-15deg) scale(1)}
+ 35%{transform:translate(18vw,-6vh) rotate(-5deg) scale(1)}
+ 60%{transform:translate(35vw,-4vh) rotate(-25deg) scale(.9)}
+ 100%{transform:translate(110vw,-60vh) rotate(-35deg) scale(.6);opacity:.2}}
+/* 삭제: 아기 천사가 큐피드 화살을 쏘아 카드가 하트로 흩어짐 */
+.cupid{position:fixed;z-index:200;font-size:64px;line-height:1;pointer-events:none;animation:cupidin 1.1s ease-out forwards,cupidbob .6s ease-in-out 1.1s infinite alternate;filter:drop-shadow(0 6px 10px rgba(255,180,200,.6))}
+@keyframes cupidin{from{transform:translate(-60vw,-20vh) rotate(-20deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes cupidbob{to{transform:translateY(-8px)}}
+.cupid.leave{animation:cupidout 1.6s ease-in forwards}
+@keyframes cupidout{0%{transform:none}30%{transform:translate(-10px,-10px) rotate(-10deg)}100%{transform:translate(-40vw,-70vh) rotate(-30deg) scale(.4);opacity:0}}
+.cupid-arrow{position:fixed;z-index:201;pointer-events:none;animation:shoot .55s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes shoot{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy))}}
+.card.aimed{transition:box-shadow .3s;box-shadow:0 0 0 3px #ffb3c8,0 0 20px #ff9ab8!important}
+.card.hit{animation:hitfade .8s ease forwards;pointer-events:none}
+@keyframes hitfade{0%{transform:scale(1)}15%{transform:scale(1.04) rotate(1deg)}30%{transform:scale(.97) rotate(-1deg)}100%{transform:scale(.7);opacity:0;filter:blur(3px)}}
+.love-burst{position:fixed;z-index:202;font-size:26px;pointer-events:none;animation:burst 1.4s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--hx),var(--hy)) scale(1.2);opacity:0}}
+.cupid{font-size:128px}.cupid img{display:block;width:140px;height:140px}
+/* ChatGPT로 만든 천사·화살 4칸 시트: 날개 펄럭임, 화살 잔상 */
+.cupid-sprite{width:150px;height:164px;background:url(assets/angel-sprite.webp) 0 0/600px 164px no-repeat;animation:flap .42s steps(4) infinite}
+@keyframes flap{to{background-position:-600px 0}}
+.arrow-sprite{width:120px;height:30px;background:url(assets/arrow-sprite.webp) 0 0/480px 30px no-repeat;animation:arrowfx .3s steps(4) infinite}
+@keyframes arrowfx{to{background-position:-480px 0}}
+.cupid-arrow{transform-origin:120px 15px;animation:shoot2 .55s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes shoot2{from{transform:rotate(var(--rot))}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.cupid img{display:none}
+/* 천사는 빠르게 날아오고(0.5초), 화살은 천천히(1.2초) */
+.cupid{animation:cupidin .5s cubic-bezier(.2,.8,.3,1) forwards,cupidbob .6s ease-in-out .5s infinite alternate}
+.cupid-arrow{animation:shoot2 1.2s cubic-bezier(.25,.1,.35,1) forwards}
+.cupid-sprite{animation-duration:.7s}
+.cupid-arrow{transform-origin:114px 16px}
+/* 명중 하트 폭죽 크게 */
+@keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}25%{transform:translate(calc(var(--hx)*.6),calc(var(--hy)*.6)) scale(1.5) rotate(-12deg);opacity:1}100%{transform:translate(var(--hx),calc(var(--hy) + 60px)) scale(1) rotate(15deg);opacity:0}}
+.love-burst{filter:drop-shadow(0 0 6px #ff7aa8)}
+.love-ring{position:fixed;z-index:201;width:60px;height:60px;border-radius:50%;pointer-events:none;border:6px solid #ff5c8a;box-shadow:0 0 24px #ff7aa8,inset 0 0 18px #ffd0de;animation:ring .9s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(6);opacity:0;border-width:1px}}
+/* 아래 메뉴: 도는 네온 대신 하트가 테두리를 따라 이동하며 작은↔중간 크기로 바뀜 */
+.navigation a::after{content:"❤"!important;inset:auto!important;left:0;top:0;width:auto;height:auto;padding:0!important;background:none!important;-webkit-mask:none!important;mask:none!important;
+  color:#ff3b5c;font-size:14px;line-height:1;filter:drop-shadow(0 0 4px #ff3b5c) drop-shadow(0 0 8px #ff7a95)!important;
+  animation:heartrun 2.4s linear infinite,heartsize .6s ease-in-out infinite alternate!important}
+@keyframes heartrun{0%{left:0;top:0}30%{left:100%;top:0}50%{left:100%;top:100%}80%{left:0;top:100%}100%{left:0;top:0}}
+@keyframes heartsize{from{transform:translate(-50%,-50%) scale(.7)}to{transform:translate(-50%,-50%) scale(1.35)}}
+/* 하트 더 잘 보이게: 테두리 선 위를 돌며 작게↔크게 */
+.navigation a{overflow:visible!important}
+.navigation a::after{font-size:22px!important;z-index:3;animation:heartrun 2.4s linear infinite,heartsize .5s ease-in-out infinite alternate!important}
+.navigation a::before{content:"❤";position:absolute;z-index:3;left:0;top:0;color:#ff7a95;font-size:16px;line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px #ff3b5c);animation:heartrun 2.4s linear -1.2s infinite,heartsize .5s ease-in-out .25s infinite alternate}
+.navigation a[data-active]::before,.navigation a.neon::before,.navigation a:active::before{opacity:1}
+@keyframes heartsize{from{transform:translate(-50%,-50%) scale(.55)}to{transform:translate(-50%,-50%) scale(1.5)}}
+/* 가운데 멈춰 두근거리던 하트(::after) 삭제, 테두리 도는 하트(::before)만 남김 */
+.navigation a::after{display:none!important}
+.navigation a::before{font-size:20px}

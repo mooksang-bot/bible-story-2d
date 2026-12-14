@@ -6,9 +6,11 @@ TMP=$(mktemp -d)
 git clone -q https://github.com/mooksang-bot/prayer-notebook.git "$TMP/site" 2>/dev/null || { mkdir -p "$TMP/site"; git -C "$TMP/site" init -q -b main; git -C "$TMP/site" remote add origin https://github.com/mooksang-bot/prayer-notebook.git; }
 cd "$TMP/site"
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-cp -R "$SRC/index.html" "$SRC/app.js" "$SRC/style.css" "$SRC/app.webmanifest" "$SRC/assets" .
-V=$(cat app.js style.css index.html | shasum -a 256 | cut -c1-16)
+cp -R "$SRC/index.html" "$SRC/app.js" "$SRC/shared-db.js" "$SRC/verses.js" "$SRC/style.css" "$SRC/app.webmanifest" "$SRC/assets" .
+V=$(cat app.js shared-db.js verses.js style.css index.html | shasum -a 256 | cut -c1-16)
 sed -i '' "s/<meta name=\"app-version\" content=\"[^\"]*\">/<meta name=\"app-version\" content=\"$V\">/" index.html
+# 휴대폰이 옛 app.js·style.css를 붙잡지 않게 파일 주소에 버전 붙임
+sed -i '' -E "s/(href=\"style\.css|src=\"app\.js|src=\"shared-db\.js|src=\"verses\.js)\"/\1?v=$V\"/" index.html
 echo "{\"version\":\"$V\"}" > version.json
 touch .nojekyll
 git add -A

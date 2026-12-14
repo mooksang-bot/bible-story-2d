@@ -46,6 +46,8 @@ const SHEET_ID = '1JJuTngYpBpRnZPHRvd0N6DfXTdRnMj_z0gaXOhOIEZI';
 const SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const sheetURL = name => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
   '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(name) + '&t=' + Date.now();
+const sharedDb = window.createSharedDb?.('prayer-notebook');
+let addedDocs = new Map(); // 사람(personKey) → 앱에서 추가한 기도제목 문서 id들
 const sheetCacheKey = 'my-prayer-notebook:sheet';
 const periodByLabel = { '아침': 'morning', '점심': 'midday', '정오': 'midday', '저녁': 'evening' };
 let state = readState() ?? emptyState();
@@ -68,7 +70,6 @@ let meditationRevision = 0;
 let masterMode = false;
 try {
   const params = new URLSearchParams(location.search);
-  if (params.has('master')) localStorage.setItem('my-prayer-notebook:master', '1');
   if (params.has('guest')) localStorage.removeItem('my-prayer-notebook:master');
   masterMode = localStorage.getItem('my-prayer-notebook:master') === '1';
 } catch {}
@@ -88,6 +89,7 @@ function readState() {
         date, periodNames.filter(key => allChecked(saved.people, new Set(checks?.[key]))),
       ])),
       importedBatches: Array.isArray(saved.importedBatches) ? saved.importedBatches : [],
+      verses: saved.verses && typeof saved.verses === 'object' ? saved.verses : {},
     };
   } catch {
     return null;
@@ -169,6 +171,9 @@ function writeChecks(data, date, checks) {
 function recordCompletion(data, date, key) {
   data.completions[date] ??= [];
   if (!data.completions[date].includes(key)) data.completions[date].push(key);
+  // 그 시간에 기도한 말씀을 함께 남긴다(다니엘의 기도 제목 기록용).
+  const verse = dailyVerse(key, date);
+  if (verse) ((data.verses ??= {})[date] ??= {})[key] ??= { reference: verse.reference, text: verse.text };
 }
 
 function playDrop(celebrate = false) {
@@ -251,20 +256,35 @@ function renderHistory(date) {
   byId('next-week').disabled = historyWeekOffset === 0;
   const rows = week.filter(day => state.completions[day]?.length).map(day => {
     const row = element('li');
-    const label = element('span', '중보 기도 ' + dotted(day) + ' 완료', 'history-entry');
-    const sessions = periodNames.filter(key => state.completions[day].includes(key))
-      .map(key => prayers[key].label).join(' · ');
-    row.append(label, element('span', sessions, 'history-sessions'));
+    row.append(element('span', dotted(day) + ' 하루 세 번 기도', 'history-entry'));
+    for (const key of periodNames.filter(key => state.completions[day].includes(key))) {
+      const verse = state.verses?.[day]?.[key];
+      const line = element('div', '', 'history-verse');
+      line.append(element('b', prayers[key].label));
+      if (verse) line.append(element('span', ' ' + verse.reference + ' — ' + verse.text));
+      row.append(line);
+    }
     return row;
   });
   byId('history-list').replaceChildren(...rows);
   byId('history-empty').hidden = rows.length > 0;
 }
 
+// 오늘 날짜·시간대(아침·점심·저녁)에 맞는 기도 말씀. 날마다 세 구절씩 차례로 바뀐다.
+function dailyVerse(key, date = notebookClock().date) {
+  // 구글 시트 묵상말씀 칸에 적은 말씀이 있으면 그것이 먼저, 비어 있으면 매일 바뀌는 말씀.
+  if (sharedMeditation?.[key]?.text) return sharedMeditation[key];
+  const list = window.DAILY_VERSES;
+  if (!list?.length) return undefined;
+  const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
+  const [reference, text] = list[(day * 3 + periodNames.indexOf(key)) % list.length];
+  return { reference, text };
+}
+
 function renderReading(key) {
   if (!key) return;
   const morning = key === 'morning';
-  const shared = sharedMeditation?.[key];
+  const shared = dailyVerse(key, visibleDate);
   byId('reading-title').textContent = prayers[key].label + ' 묵상 말씀';
   const reference = byId('meditation-reference');
   reference.textContent = shared?.reference ?? '';
@@ -306,6 +326,8 @@ async function readSheet(name) {
   return parseCSV(text).slice(1);
 }
 
+// 공유 저장소 경로에는 ':' 를 못 쓴다(bad_path) → 'n:이름' 을 'n_이름' 으로
+const docKey = id => String(id).replace(/^n:/, 'n_');
 function personKey(name) { return 'n:' + name.normalize('NFC').replace(/\s+/g, ''); }
 
 function applySheet(sheet) {
@@ -333,14 +355,23 @@ async function refreshMeditation() {
   if (readingMeditation || document.hidden) return;
   readingMeditation = true;
   try {
-    const [topicRows, meditationRows] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀')]);
+    const [topicRows, meditationRows, added, edits] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀'),
+      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : [],
+      sharedDb ? sharedDb.collection('edits').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : []]);
+    // 앱에서 마스터가 추가한 기도제목(공유 저장소)도 시트 줄처럼 합친다.
+    addedDocs = new Map();
+    for (const entry of added) {
+      topicRows.push([entry.name ?? '', entry.day ?? '', entry.topic ?? '']);
+      const id = personKey((entry.name ?? '').trim());
+      addedDocs.set(id, [...(addedDocs.get(id) ?? []), entry.docId]);
+    }
     const byName = new Map();
     for (const [name = '', day = '', topic = ''] of topicRows) {
       const cleanName = name.trim();
       const cleanTopic = topic.trim();
       if (!cleanName) continue;
       const id = personKey(cleanName);
-      if (!byName.has(id)) byName.set(id, { id, name: cleanName, day: day.trim(), topics: [] });
+      if (!byName.has(id)) byName.set(id, { id, origId: id, name: cleanName, day: day.trim(), topics: [] });
       const person = byName.get(id);
       if (!person.day && day.trim()) person.day = day.trim();
       if (cleanTopic) person.topics.push(cleanTopic);
@@ -350,11 +381,28 @@ async function refreshMeditation() {
       const key = periodByLabel[label.trim()];
       if (key && text.trim()) meditation[key] = { reference: reference.trim(), text: text.trim() };
     }
+    // 앱에서 고친 기도제목(edits/<사람 id>)이 있으면 그 사람의 기도제목을 통째로 바꾼다.
+    // edits/<원래 id>: 기도제목·이름 바꾸기, deleted 면 목록에서 빼기(시트에 있어도)
+    for (const edit of edits) {
+      const key = edit.docId.replace(/^n_/, 'n:');
+      const person = byName.get(key);
+      if (!person) continue;
+      if (edit.deleted) { byName.delete(key); continue; }
+      if (Array.isArray(edit.topics)) person.topics = edit.topics.filter(Boolean);
+      const newName = (edit.name ?? '').trim();
+      if (newName && newName !== person.name) {
+        byName.delete(key);
+        person.name = newName;
+        person.id = personKey(newName);
+        byName.set(person.id, person);
+      }
+    }
     const sheet = { people: [...byName.values()].filter(p => p.topics.length), meditation };
     const json = JSON.stringify(sheet);
     let cached = '';
     try { cached = localStorage.getItem(sheetCacheKey) ?? ''; localStorage.setItem(sheetCacheKey, json); } catch {}
-    if (json !== cached || sharedMeditation === undefined) applySheet(sheet);
+    if (json !== cached || sharedMeditation === undefined) applySheet(sheet)
+    else renderPeople(); // 삭제 버튼(addedDocs) 갱신
   } catch {
     if (sharedMeditation === undefined) {
       meditationUnavailable = true;
@@ -395,7 +443,8 @@ function renderToday() {
     : !period ? '아침 기도는 오전 6시에 열려요.'
       : !canCheck ? prayers[period].label + ' 기도 체크는 ' + prayers[period].opensLabel + '에 열려요.' : '';
   renderHistory(date);
-  const scene = period ?? 'morning';
+  // 아침·점심 배경 그림(과 그 그림의 이야기)을 서로 바꿔 보여 준다.
+  const scene = { morning: 'midday', midday: 'morning' }[period ?? 'morning'] ?? period;
   const prayer = prayers[scene];
   const journey = byId('journey');
   const image = byId('journey-image');
@@ -443,17 +492,92 @@ function renderPeople() {
     const edit = element('button', '수정', 'text-button');
     edit.type = 'button';
     edit.setAttribute('aria-label', person.name + ' 기도제목 수정');
-    edit.hidden = !masterMode;
-    edit.addEventListener('click', () => window.open(SHEET_EDIT_URL, '_blank', 'noopener'));
+    edit.hidden = !canEdit(person);
+    edit.addEventListener('click', () => openEditor(person));
     const identity = element('div');
     identity.append(element('h2', person.name));
     if (person.day) identity.append(element('p', person.day, 'person-day'));
-    heading.append(identity, edit);
+    // 앱에서 추가한 기도제목만 지울 수 있다(구글 시트에 적은 것은 시트에서).
+    const ids = addedDocs.get(person.origId ?? person.id) ?? [];
+    const remove = element('button', '삭제', 'text-button remove-button');
+    remove.type = 'button';
+    remove.hidden = !sharedDb || (masterMode ? false : !ids.length || !canEdit(person));
+    remove.addEventListener('click', async () => {
+      if (!(await verifyOwner(person.name))) return;
+      if (!window.confirm(person.name + ' 님의 이름과 기도제목을 모두 삭제할까요?')) return;
+      remove.disabled = true;
+      // 확인 직후 버튼 자리를 기억(저장하는 동안 목록이 새로 그려지면 버튼 위치를 잃는다)
+      const hitBox = remove.getBoundingClientRect();
+      const cardEl = remove.closest('.card');
+      try {
+        const key = person.origId ?? person.id;
+        await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()),
+          // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
+          sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
+        playDrop();
+        // 사라지는 효과: 아기 천사가 날아와 화살을 쏘면 카드가 하트로 흩어지며 사라진다
+        const card = cardEl?.isConnected ? cardEl : document.querySelector('.people-list .card.aimed') ?? cardEl;
+        if (!card) { refreshMeditation(); return; }
+        const box = card.getBoundingClientRect();
+        // 효과의 중심 = 방금 누른 삭제 버튼 자리
+        const cx = hitBox.left + hitBox.width / 2, cy = hitBox.top + hitBox.height / 2;
+        const ax = Math.min(Math.max(8, cx - 190), innerWidth - 140), ay = Math.min(Math.max(8, cy - 170), innerHeight - 140);
+        const fx = (cls, html, x, y) => {
+          const el = document.createElement('div');
+          el.className = cls; el.innerHTML = html;
+          el.style.left = x + 'px'; el.style.top = y + 'px';
+          document.body.append(el); return el;
+        };
+        const angel = fx('cupid', '<div class="cupid-sprite"></div>', ax, ay);
+        card.classList.add('aimed');
+        setTimeout(() => {
+          // 화살: ChatGPT로 만든 4칸 시트(날아가는 잔상·반짝임). 화살 끝(오른쪽 가운데)이 삭제 버튼에 꽂히게.
+          const sx = ax + 70, sy = ay + 62;
+          const arrow = fx('cupid-arrow', '<div class="arrow-sprite"></div>', sx, sy);
+          arrow.style.setProperty('--dx', (cx - sx - 114) + 'px');
+          arrow.style.setProperty('--dy', (cy - sy - 16) + 'px');
+          arrow.style.setProperty('--rot', Math.atan2(cy - sy - 15, cx - sx - 120) + 'rad');
+          setTimeout(() => {
+            arrow.remove();
+            card.classList.add('hit');
+            // 명중: 빛 고리 + 큰 하트 폭죽 30개
+            const ring = fx('love-ring', '', cx - 30, cy - 30);
+            setTimeout(() => ring.remove(), 900);
+            for (let k = 0; k < 30; k++) {
+              const h = fx('love-burst', ['💗', '💖', '✨', '💕', '❤️', '💘'][k % 6], cx - 20, cy - 20);
+              const a = (Math.PI * 2 * k) / 30 + Math.random() * 0.3;
+              const dist = 120 + Math.random() * 140;
+              h.style.setProperty('--hx', Math.cos(a) * dist + 'px');
+              h.style.setProperty('--hy', Math.sin(a) * dist - 40 + 'px');
+              h.style.fontSize = (28 + Math.random() * 26) + 'px';
+              h.style.animationDuration = (1.4 + Math.random() * 0.6) + 's';
+              setTimeout(() => h.remove(), 2100);
+            }
+            angel.classList.add('leave');
+            setTimeout(() => angel.remove(), 1600);
+            setTimeout(() => card.classList.add('collapse'), 500);
+            setTimeout(() => { card.remove(); refreshMeditation(); }, 1400);
+          }, 1200);
+        }, 700);
+      } catch {
+        alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+        remove.disabled = false;
+      }
+    });
+    const reset = element('button', '🔑 초기화', 'text-button');
+    reset.type = 'button';
+    reset.hidden = !masterMode || !sharedDb;
+    reset.title = '이 청년의 개인 비밀번호 초기화';
+    reset.addEventListener('click', async () => {
+      if (!window.confirm(person.name + ' 님의 비밀번호를 초기화할까요? 다음에 고칠 때 새로 정하게 됩니다.')) return;
+      try { await sharedDb.doc('pw/' + docKey(person.id)).delete(); alert('초기화했어요.'); } catch { alert('초기화하지 못했어요.'); }
+    });
+    heading.append(identity, edit, remove, reset);
     card.append(heading, topicList(person.topics));
     return card;
   });
   byId('people-list').replaceChildren(...cards);
-  byId('new-person').hidden = !masterMode;
+  byId('new-person').hidden = false;
   byId('people-empty').hidden = cards.length > 0;
 }
 
@@ -473,19 +597,65 @@ function render() {
   }
   byId('sound-toggle').setAttribute('aria-pressed', String(state.sound));
   byId('sound-label').textContent = state.sound ? '소리 켜짐' : '소리 꺼짐';
-  byId('notebook-name').textContent = state.name;
-  byId('notebook-name').hidden = !state.name;
+  byId('sound-toggle').querySelector('.sound-mark').textContent = state.sound ? '🔊' : '🔇';
+  byId('sound-toggle').setAttribute('aria-label', byId('sound-label').textContent);
+  // 이름을 넣으면 "나의 기도 수첩" 대신 "○○ 기도수첩"으로 보인다.
+  byId('brand-title').textContent = state.name ? state.name + ' 기도수첩' : '나의 기도 수첩';
+  document.title = byId('brand-title').textContent;
+  byId('notebook-name').hidden = true;
   if (page === 'today') renderToday();
   else renderPeople();
 }
 
-function openEditor(person) {
+// 마스터는 모두, 청년은 자기 이름(수첩 이름)의 기도제목만 고칠 수 있다.
+// shortcut: 화면에서만 막는 규칙, 저장소 쪽 확인은 없음. 악의적 수정까지 막으려면 서버에서 이름 확인 필요.
+const isMine = person => !!state.name && personKey(state.name) === personKey(person.name);
+const canEdit = person => masterMode || isMine(person);
+
+// 청년 개인 비밀번호: 공유 저장소 pw/<사람 id> 에 해시만 저장. 처음 고칠 때 정하고, 맞히면 이 휴대폰은 기억.
+// shortcut: 짧은 비밀번호 해시라 마음먹고 풀면 풀림, 교회 안 가벼운 잠금용.
+async function verifyOwner(name) {
+  if (masterMode) return true;
+  const id = personKey(name);
+  const remembered = 'my-prayer-notebook:verified:' + id;
+  try { if (localStorage.getItem(remembered) === '1') return true; } catch {}
+  if (!sharedDb) return false;
+  const hash = async pw => [...new Uint8Array(await crypto.subtle.digest('SHA-256',
+    new TextEncoder().encode('prayer-notebook:' + id + ':' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let saved;
+  try { saved = (await sharedDb.doc('pw/' + docKey(id)).get()).data()?.hash; } catch { alert('인터넷 연결을 확인해 주세요.'); return false; }
+  if (!saved) {
+    const first = prompt(name + ' 님, 처음이에요. 내 기도제목을 지킬 비밀번호(숫자 4자리 이상)를 정해 주세요.');
+    if (!first) return false;
+    if (first.trim().length < 4) { alert('4자리 이상으로 정해 주세요.'); return false; }
+    if (prompt('확인을 위해 한 번 더 입력해 주세요.') !== first) { alert('두 번 입력한 비밀번호가 달라요.'); return false; }
+    try { await sharedDb.doc('pw/' + docKey(id)).set({ hash: await hash(first.trim()), at: Date.now() }); } catch { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
+  } else {
+    const input = prompt(name + ' 님의 비밀번호를 입력해 주세요.');
+    if (input == null) return false;
+    if (await hash(input.trim()) !== saved) { alert('비밀번호가 맞지 않아요. 잊었으면 마스터에게 초기화를 부탁하세요.'); return false; }
+  }
+  try { localStorage.setItem(remembered, '1'); } catch {}
+  return true;
+}
+
+async function openEditor(person) {
+  if (!masterMode && !person) {
+    // 청년은 자기 이름으로만 추가: 이름이 없으면 먼저 이름을 넣게 한다.
+    if (!state.name) { alert('먼저 왼쪽 위 제목을 눌러 내 이름을 넣어 주세요.'); byId('open-name').click(); return; }
+    const mine = state.people.find(isMine);
+    if (mine) return openEditor(mine);
+  }
+  if (!masterMode && !(await verifyOwner(person?.name ?? state.name))) return;
   playDrop();
   editingId = person?.id;
-  byId('person-title').textContent = person ? '기도제목 수정' : '청년 추가';
+  byId('person-title').textContent = person ? '기도제목 수정' : '이름·기도제목 추가';
   byId('person-name').value = person?.name ?? '';
   byId('person-topics').value = person?.topics.join('\n') ?? '';
-  byId('remove-person').hidden = !person;
+  byId('remove-person').hidden = true; // 삭제는 카드의 삭제 버튼으로
+  byId('person-name').readOnly = !masterMode; // 마스터는 이름도 고칠 수 있음, 청년은 이름 고정
+  if (!person && !masterMode) byId('person-name').value = state.name;
+  byId('person-title').textContent = person ? (isMine(person) && !masterMode ? '내 기도제목 수정' : '기도제목 수정') : masterMode ? '이름·기도제목 추가' : '내 기도제목 추가';
   dialog.showModal();
 }
 
@@ -581,8 +751,8 @@ byId('sound-toggle').addEventListener('click', () => {
   update(data => { data.sound = !data.sound; });
   playDrop();
 });
-byId('new-person').textContent = '✎ 구글 시트에서 고치기';
-byId('new-person').addEventListener('click', () => window.open(SHEET_EDIT_URL, '_blank', 'noopener'));
+byId('new-person').textContent = masterMode ? '＋ 이름·기도제목 추가' : '✎ 내 기도제목';
+byId('new-person').addEventListener('click', () => openEditor());
 byId('start-person').addEventListener('click', () => openEditor());
 byId('cancel-person').addEventListener('click', () => dialog.close());
 form.addEventListener('submit', event => {
@@ -591,6 +761,35 @@ form.addEventListener('submit', event => {
   const topics = byId('person-topics').value.split(/\r?\n/).map(topic => topic.trim()).filter(Boolean);
   if (!name || !topics.length) {
     (name ? byId('person-topics') : byId('person-name')).focus();
+    return;
+  }
+  if (!masterMode) {
+    const target = editingId ? state.people.find(person => person.id === editingId) : { name };
+    if (!target || !isMine(target)) { alert('자기 기도제목만 고칠 수 있어요.'); return; }
+  }
+  if (editingId && sharedDb) {
+    // 앱 안에서 바로 고치기: 공유 저장소에 고친 기도제목을 저장 → 모든 사람 앱에 반영
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    button.textContent = '저장 중…';
+    const editing = state.people.find(person => person.id === editingId);
+    sharedDb.doc('edits/' + docKey((editing?.origId ?? editingId))).set({ name, topics, at: Date.now() })
+      .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
+      .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
+      .finally(() => { button.disabled = false; button.textContent = '저장'; });
+    return;
+  }
+  if (!editingId && sharedDb) {
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    button.textContent = '저장 중…';
+    // 전에 삭제한 이름을 다시 추가하면 '삭제됨' 표시를 지운다.
+    sharedDb.doc('edits/' + docKey(personKey(name))).get()
+      .then(snap => snap.data()?.deleted ? sharedDb.doc('edits/' + docKey(personKey(name))).delete() : null).catch(() => {})
+      .then(() => Promise.all(topics.map(topic => sharedDb.collection('topics').add({ name, day: '', topic, at: Date.now() }))))
+      .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
+      .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
+      .finally(() => { button.disabled = false; button.textContent = '저장'; });
     return;
   }
   update(data => {
@@ -657,7 +856,7 @@ async function refreshPublishedApp() {
   if (!appVersion || checkingVersion || document.hidden || dialog.open || nameDialog.open || meditationDialog.open || memoryOnly) return;
   checkingVersion = true;
   try {
-    const response = await fetch('version.json', { cache: 'no-store' });
+    const response = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!response.ok) return;
     const { version } = await response.json();
     if (!/^[a-f0-9]{16}$/.test(version) || version === appVersion || dialog.open || nameDialog.open || meditationDialog.open || memoryOnly || document.hidden) return;
@@ -681,7 +880,8 @@ document.addEventListener('visibilitychange', refreshMeditation);
 dialog.addEventListener('close', refreshPublishedApp);
 nameDialog.addEventListener('close', refreshPublishedApp);
 meditationDialog.addEventListener('close', refreshPublishedApp);
-if (appVersion) setInterval(refreshPublishedApp, 30_000);
+window.addEventListener('focus', refreshPublishedApp);
+if (appVersion) setInterval(refreshPublishedApp, 15_000);
 try {
   const cached = JSON.parse(localStorage.getItem(sheetCacheKey));
   if (cached?.people) applySheet(cached); else render();
@@ -690,3 +890,95 @@ byId('open-meditation-editor').hidden = true;
 void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
+
+// 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터·일반 모두
+{
+  const add = element('a', '', 'nav-add');
+  add.href = '#';
+  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
+  add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
+  document.querySelector('.navigation').append(add);
+}
+
+// 입장 화면: 마스터(069182)·일반(9182) 비밀번호. 비밀번호 원문 대신 SHA-256 값만 둔다.
+// shortcut: 공개 사이트라 브라우저에서 우회 가능한 가벼운 잠금, 진짜 보안이 필요하면 서버 확인으로 바꾼다.
+{
+  const ENTER_KEY = 'my-prayer-notebook:entered';
+  const HASH = {
+    master: 'b2d0d004240c36dc26b9de22fc5955e424735512203bf1d219db75e4243d20c8',
+    guest: '92830841b2701a157ddf3f64eef2d392c992cf47d62ee624dec35ed31a1d7be3',
+  };
+  const sha = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  const gate = document.createElement('div');
+  gate.className = 'gate';
+  gate.innerHTML = `<div class="gate-box">
+    <h1>✦ 나의 기도 수첩</h1>
+    <div class="gate-icons">
+      <button type="button" data-role="master"><span>👑</span>마스터 모드</button>
+      <button type="button" data-role="guest"><span>🙏</span>일반 입장</button>
+    </div>
+    <form class="gate-form" hidden>
+      <p class="gate-title"></p>
+      <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호">
+      <p class="gate-error" hidden>비밀번호가 맞지 않아요.</p>
+      <div class="gate-actions"><button type="button" class="gate-back">뒤로</button><button type="submit" class="primary-button">들어가기</button></div>
+    </form></div>`;
+  document.body.append(gate);
+  const gateForm = gate.querySelector('.gate-form');
+  const input = gateForm.querySelector('input');
+  let role;
+  for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
+    role = button.dataset.role;
+    gate.querySelector('.gate-icons').hidden = true;
+    gateForm.hidden = false;
+    gateForm.querySelector('.gate-title').textContent = button.textContent.trim() + ' 비밀번호';
+    gateForm.querySelector('.gate-error').hidden = true;
+    input.value = '';
+    input.focus();
+  });
+  gateForm.querySelector('.gate-back').addEventListener('click', () => {
+    gateForm.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+  });
+  gateForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (await sha(input.value.trim()) !== HASH[role]) {
+      gateForm.querySelector('.gate-error').hidden = false;
+      input.select();
+      return;
+    }
+    try {
+      sessionStorage.setItem(ENTER_KEY, role); // 앱을 새로 열 때마다 입장 화면이 다시 나오게(같은 창 새로 고침은 유지)
+      role === 'master' ? localStorage.setItem('my-prayer-notebook:master', '1') : localStorage.removeItem('my-prayer-notebook:master');
+    } catch {}
+    location.reload();
+  });
+  let entered = null;
+  try { entered = sessionStorage.getItem(ENTER_KEY); localStorage.removeItem(ENTER_KEY); } catch {}
+  gate.hidden = !!entered;
+  // 휴대폰에서 앱을 닫지 않고 다른 앱으로 갔다가 5분 넘게 지나 돌아와도 입장 화면부터
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) {
+      try { sessionStorage.removeItem(ENTER_KEY); } catch {}
+      gateForm.hidden = true;
+      gate.querySelector('.gate-icons').hidden = false;
+      gate.hidden = false;
+    }
+  });
+  // 왼쪽 위 ✦ 를 누르면 입장 화면을 다시 띄워 마스터/일반을 바꿀 수 있다.
+  document.querySelector('.brand-mark')?.addEventListener('click', event => {
+    event.stopPropagation();
+    gateForm.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+    gate.hidden = false;
+  });
+}
+
+// 아래 메뉴를 누르면 잠깐 네온 빛
+for (const link of document.querySelectorAll('.navigation a')) link.addEventListener('pointerdown', () => {
+  link.classList.add('neon');
+  setTimeout(() => link.classList.remove('neon'), 600);
+});
