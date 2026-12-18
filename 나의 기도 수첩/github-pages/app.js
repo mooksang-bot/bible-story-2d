@@ -274,10 +274,10 @@ function renderHistory(date) {
 function dailyVerse(key, date = notebookClock().date) {
   // 구글 시트 묵상말씀 칸에 적은 말씀이 있으면 그것이 먼저, 비어 있으면 매일 바뀌는 말씀.
   if (sharedMeditation?.[key]?.text) return sharedMeditation[key];
-  const list = window.DAILY_VERSES;
+  // 아침·점심·저녁마다 31개, 그 달의 날짜(1~31일)에 맞춰 바뀐다.
+  const list = window.DAILY_VERSES?.[key];
   if (!list?.length) return undefined;
-  const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
-  const [reference, text] = list[(day * 3 + periodNames.indexOf(key)) % list.length];
+  const [reference, text] = list[(Number(date.slice(8, 10)) - 1) % list.length];
   return { reference, text };
 }
 
@@ -485,9 +485,35 @@ function renderToday() {
   byId('start-person').hidden = true;
 }
 
+// 기도제목 카드를 누르면 녹색 ✔ (오늘·지금 기도 시간 기준, 브라우저에 저장돼 다음에 이어서)
+function prayPeriod() {
+  const { hour } = notebookClock();
+  return [...periodNames].reverse().find(key => hour >= prayers[key].opensAt) ?? periodNames[0];
+}
+function togglePrayed(person, card) {
+  const { date } = notebookClock();
+  const key = prayPeriod();
+  let on = false, finished = false;
+  update(data => {
+    const checks = checkedFor(data, date, key);
+    on = !checks.includes(person.id);
+    data.days[date] ??= {};
+    data.days[date][key] = on ? [...checks, person.id] : checks.filter(id => id !== person.id);
+    if (on && allChecked(data.people, new Set(data.days[date][key]))) { recordCompletion(data, date, key); finished = true; }
+  });
+  card.classList.toggle('prayed', on);
+  reportProgress(date);
+  if (finished) { fireworks(); playDrop(true); render(); }
+}
 function renderPeople() {
+  const { date: todayDate } = notebookClock();
+  const prayedNow = new Set(checkedFor(state, todayDate, prayPeriod()));
+  // 지금 기도 시간을 모두 마치면 메뉴 「아침 기도」 버튼도 블링블링 완료
+  byId('prayer-nav')?.classList.toggle('pray-complete', !!state.completions?.[todayDate]?.includes(prayPeriod()));
   const cards = state.people.map(person => {
     const card = element('li', '', 'card');
+    card.classList.toggle('prayed', prayedNow.has(person.id));
+    card.addEventListener('click', event => { if (!event.target.closest('button, a')) togglePrayed(person, card); });
     const heading = element('div', '', 'person-heading');
     const edit = element('button', '수정', 'text-button');
     edit.type = 'button';
@@ -577,7 +603,7 @@ function renderPeople() {
     return card;
   });
   byId('people-list').replaceChildren(...cards);
-  byId('new-person').hidden = false;
+  byId('new-person').hidden = !masterMode; // 동역자는 아래·위 메뉴 「내 기도제목」으로
   byId('people-empty').hidden = cards.length > 0;
 }
 
@@ -619,6 +645,8 @@ async function verifyOwner(name) {
   const id = personKey(name);
   const remembered = 'my-prayer-notebook:verified:' + id;
   try { if (localStorage.getItem(remembered) === '1') return true; } catch {}
+  // 동역자로 이름·비밀번호를 넣고 들어왔으면 자기 기도제목은 다시 묻지 않는다
+  try { if (sessionStorage.getItem('my-prayer-notebook:partner') === id) return true; } catch {}
   if (!sharedDb) return false;
   const hash = async pw => [...new Uint8Array(await crypto.subtle.digest('SHA-256',
     new TextEncoder().encode('prayer-notebook:' + id + ':' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -833,7 +861,7 @@ byId('check-prayer').addEventListener('click', () => {
     complete = allChecked(data.people, new Set(updated));
     if (complete) recordCompletion(data, date, period);
   });
-  if (added) playDrop(complete);
+  if (added) { playDrop(complete); reportProgress(date); }
   if (byId('check-prayer').hidden) byId('current-person').focus();
 });
 
@@ -890,13 +918,12 @@ byId('open-meditation-editor').hidden = true;
 void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
-
-// 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터·일반 모두
+// 메뉴(아침 기도·기도제목) 옆 버튼: 마스터는 이름 추가, 동역자는 내 기도제목
 {
   const add = element('a', '', 'nav-add');
   add.href = '#';
-  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
-  add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
+  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도제목';
+  add.addEventListener('click', event => { event.preventDefault(); masterMode ? openEditor() : openMine(); });
   document.querySelector('.navigation').append(add);
 }
 
@@ -914,37 +941,124 @@ window.addEventListener('focus', refreshMeditation);
   gate.className = 'gate';
   gate.innerHTML = `<div class="gate-box">
     <h1>✦ 나의 기도 수첩</h1>
+    <blockquote class="gate-verse">예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite></blockquote>
     <div class="gate-icons">
-      <button type="button" data-role="master"><span>👑</span>마스터 모드</button>
-      <button type="button" data-role="guest"><span>🙏</span>일반 입장</button>
+      <button type="button" data-role="master"><img class="gate-pic" src="assets/master.webp" alt="마스터 사진">마스터 모드</button>
+      <button type="button" data-role="guest"><img class="gate-pic" src="assets/partner-2.webp" alt="아론과 훌이 모세의 손을 들어 주는 그림">기도의 동역자</button>
+      <div class="gate-partners"><span>등록한 기도의 동역자 <b class="gate-count">…</b>명</span><button type="button" class="gate-view">기도의 동역자들 보기</button></div>
+    </div>
+    <div class="gate-choice" hidden>
+      <button type="button" data-mode="join">✍️ 기도의 동역자 등록하기</button>
+      <button type="button" data-mode="login">🔑 내 이름과 비번으로 들어가기</button>
+      <button type="button" class="gate-back2">뒤로</button>
     </div>
     <form class="gate-form" hidden>
       <p class="gate-title"></p>
-      <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호">
+      <input class="gate-name" type="text" autocomplete="off" maxlength="20" placeholder="이름" hidden>
+      <input class="gate-job" type="text" autocomplete="off" maxlength="20" placeholder="직분 (처음 등록할 때, 예: 집사)" hidden>
+      <input class="gate-pw" type="password" autocomplete="off" maxlength="20" placeholder="비밀번호">
       <p class="gate-error" hidden>비밀번호가 맞지 않아요.</p>
       <div class="gate-actions"><button type="button" class="gate-back">뒤로</button><button type="submit" class="primary-button">들어가기</button></div>
     </form></div>`;
   document.body.append(gate);
   const gateForm = gate.querySelector('.gate-form');
-  const input = gateForm.querySelector('input');
-  let role;
+  const input = gateForm.querySelector('.gate-pw');
+  const nameInput = gateForm.querySelector('.gate-name');
+  const jobInput = gateForm.querySelector('.gate-job');
+  const gateError = text => { const e = gateForm.querySelector('.gate-error'); e.textContent = text; e.hidden = false; };
+  let role, mode;
+  const choice = gate.querySelector('.gate-choice');
+  // 등록한 동역자 수 + 이름·직분 보기(비밀번호는 보이지 않음)
+  let partnerList = [];
+  const loadPartners = async () => {
+    try { partnerList = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch { return; }
+    gate.querySelector('.gate-count').textContent = partnerList.length;
+  };
+  if (sharedDb) loadPartners(); else gate.querySelector('.gate-partners').hidden = true;
+  const partnerDialog = document.createElement('dialog');
+  partnerDialog.className = 'status-dialog';
+  document.body.append(partnerDialog);
+  gate.querySelector('.gate-view').addEventListener('click', async () => {
+    await loadPartners();
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(partnerList.length ? partnerList.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => {
+      const li = element('li', '', 'partner-row');
+      li.append(element('strong', r.name), element('span', r.job || ''));
+      return li;
+    }) : [element('li', '아직 등록한 분이 없어요.', 'together-empty')]));
+    const close = element('button', '닫기', 'status-close');
+    close.type = 'button';
+    close.onclick = () => partnerDialog.close();
+    partnerDialog.replaceChildren(element('h2', '기도의 동역자 ' + partnerList.length + '명'), ul, close);
+    partnerDialog.showModal();
+  });
+  const VERSE = {
+    master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
+    guest: '너희 중의 두 사람이 땅에서<br>합심하여 무엇이든지 구하면<br>하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
+  };
   for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
     role = button.dataset.role;
     gate.querySelector('.gate-icons').hidden = true;
-    gateForm.hidden = false;
-    gateForm.querySelector('.gate-title').textContent = button.textContent.trim() + ' 비밀번호';
-    gateForm.querySelector('.gate-error').hidden = true;
-    input.value = '';
-    input.focus();
+    gate.querySelector('.gate-verse').innerHTML = VERSE[role];
+    if (role === 'guest') { choice.hidden = false; return; }
+    openForm();
   });
+  for (const button of choice.querySelectorAll('[data-mode]')) button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    choice.hidden = true;
+    openForm();
+  });
+  choice.querySelector('.gate-back2').addEventListener('click', () => {
+    choice.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-verse').innerHTML = VERSE.master;
+  });
+  function openForm() {
+    gateForm.hidden = false;
+    const guest = role === 'guest';
+    const join = guest && mode === 'join';
+    gateForm.querySelector('.gate-title').textContent = !guest ? '마스터 비밀번호' : join ? '기도의 동역자 등록하기' : '내 이름과 비번으로 들어가기';
+    nameInput.hidden = !guest;
+    jobInput.hidden = !join;
+    jobInput.placeholder = '직분 (예: 집사, 권사, 청년)';
+    input.placeholder = join ? '사용할 비밀번호 정하기' : '비밀번호';
+    input.inputMode = guest ? 'text' : 'numeric';
+    input.type = guest ? 'text' : 'password'; // 동역자는 비밀번호가 보이게
+    gateForm.querySelector('[type=submit]').textContent = join ? '등록하고 들어가기' : '들어가기';
+    gateForm.querySelector('.gate-error').hidden = true;
+    input.value = nameInput.value = jobInput.value = '';
+    (guest ? nameInput : input).focus();
+  }
   gateForm.querySelector('.gate-back').addEventListener('click', () => {
     gateForm.hidden = true;
+    if (role === 'guest') { choice.hidden = false; return; }
     gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-verse').innerHTML = VERSE.master;
   });
   gateForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (await sha(input.value.trim()) !== HASH[role]) {
-      gateForm.querySelector('.gate-error').hidden = false;
+    const pw = input.value.trim();
+    if (role === 'guest') {
+      // 기도의 동역자: 처음이면 이름·직분·비밀번호로 등록, 다음부터는 이름+비밀번호로 입장.
+      // shortcut: 마스터가 볼 수 있게 비밀번호를 그대로 공유 저장소에 둠(화면에서만 마스터 전용), 진짜 비밀이 필요하면 서버 확인으로 바꾼다.
+      const name = nameInput.value.trim();
+      if (!name || !pw) return gateError('이름과 비밀번호를 넣어 주세요.');
+      if (!sharedDb) return gateError('인터넷 연결을 확인해 주세요.');
+      const ref = sharedDb.doc('partners/' + docKey(personKey(name)));
+      try {
+        const saved = (await ref.get()).data();
+        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요. 뒤로 가서 「내 이름과 비번으로 들어가기」를 눌러 주세요.');
+        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요. 뒤로 가서 「기도의 동역자 등록하기」를 먼저 해 주세요.');
+        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요. 잊으셨으면 마스터께 물어 주세요.'); }
+        if (!saved) {
+          if (!jobInput.value.trim()) return gateError('직분을 넣어 주세요.');
+          await ref.set({ name, job: jobInput.value.trim(), pw, at: Date.now() });
+        }
+      } catch { return gateError('인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+      update(data => { data.name = name; });
+      try { sessionStorage.setItem('my-prayer-notebook:partner', personKey(name)); } catch {}
+    } else if (await sha(pw) !== HASH[role]) {
+      gateError('비밀번호가 맞지 않아요.');
       input.select();
       return;
     }
@@ -964,7 +1078,7 @@ window.addEventListener('focus', refreshMeditation);
     if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) {
       try { sessionStorage.removeItem(ENTER_KEY); } catch {}
       gateForm.hidden = true;
-      gate.querySelector('.gate-icons').hidden = false;
+      gate.querySelector('.gate-icons').hidden = false; choice.hidden = true;
       gate.hidden = false;
     }
   });
@@ -972,7 +1086,7 @@ window.addEventListener('focus', refreshMeditation);
   document.querySelector('.brand-mark')?.addEventListener('click', event => {
     event.stopPropagation();
     gateForm.hidden = true;
-    gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-icons').hidden = false; choice.hidden = true;
     gate.hidden = false;
   });
 }
@@ -982,3 +1096,290 @@ for (const link of document.querySelectorAll('.navigation a')) link.addEventList
   link.classList.add('neon');
   setTimeout(() => link.classList.remove('neon'), 600);
 });
+
+// 일반 입장한 사람의 오늘 아침·점심·저녁 기도 진행을 공유 저장소에 남긴다(마스터 현황 창용).
+function reportProgress(date) {
+  if (!sharedDb || masterMode || !state.name) return;
+  const total = state.people.length;
+  const doc = { name: state.name, date, total, at: Date.now() };
+  for (const key of periodNames) doc[key] = checkedFor(state, date, key).length;
+  sharedDb.doc('checkins/' + date + '_' + docKey(personKey(state.name))).set(doc).catch(() => {});
+}
+
+// 마스터 전용: 일반 입장한 분들의 오늘 기도 현황
+if (masterMode && sharedDb) {
+  const box = document.createElement('dialog');
+  box.className = 'status-dialog';
+  document.body.append(box);
+  const show = async () => {
+    const { date } = notebookClock();
+    box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + '</p><p>불러오는 중…</p>';
+    if (!box.open) box.showModal();
+    let rows = [], partners = [];
+    try { partners = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch {}
+    try { rows = (await sharedDb.collection('checkins').get()).docs.map(d => d.data()).filter(r => r.date === date); } catch {}
+    const mark = (n, t) => n >= t && t ? '<b class="ok">✔</b>' : n ? '<span class="part">' + n + '/' + t + '</span>' : '<span class="no">–</span>';
+    box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + ' · ' + rows.length + '명</p>' +
+      (rows.length ? '<table><tr><th>이름</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
+        rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr><td>' + element('span', r.name).outerHTML + '</td>' +
+          periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
+        : '<p>아직 오늘 기도한 분이 없어요.</p>') +
+      '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
+      '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
+      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th></tr>' +
+        partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
+          [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') + '</tr>').join('') + '</table>'
+        : '<p>아직 등록한 분이 없어요.</p>') +
+      '<p class="status-help">비밀번호는 마스터 화면에만 보여요.</p><button type="button" class="status-close">닫기</button>';
+    box.querySelector('.status-close').onclick = () => box.close();
+  };
+  const link = element('a', '', 'nav-add nav-status');
+  link.href = '#';
+  link.innerHTML = '<span aria-hidden="true">✔</span> 기도 현황';
+  link.addEventListener('click', event => { event.preventDefault(); show(); });
+  document.querySelector('.navigation').append(link);
+}
+
+// 오른쪽 확인 창(?edit=N)에서만 몇 번째 수정인지 표시
+{
+  const n = new URLSearchParams(location.search).get('edit');
+  if (/^\d+$/.test(n ?? '')) {
+    const tag = element('div', '[수정중 ' + n + ' ^^]', 'edit-badge');
+    document.body.append(tag);
+  }
+}
+
+// 함께 기도해 주세요: 동역자가 올린 기도제목을 마스터·동역자 모두 본다.
+if (sharedDb) {
+  const card = document.createElement('section');
+  card.className = 'card together';
+  card.innerHTML = `<div class="card-heading"><span class="card-icon heart-icon" aria-hidden="true">🙏</span><h2>함께 중보하기</h2></div>
+    <form class="together-form"><textarea maxlength="300" rows="3" placeholder="함께 기도할 제목을 적어 주세요"></textarea>
+    <button type="submit" class="primary-button">올리기</button></form><ul class="together-list"></ul>`;
+  // 아침 기도 화면에는 두지 않고, 메뉴 「중보 기도」를 누르면 창으로 연다
+  const prayBox = document.createElement('dialog');
+  prayBox.className = 'status-dialog pray-dialog';
+  const closePray = element('button', '닫기', 'status-close mine-close');
+  closePray.type = 'button';
+  closePray.onclick = () => prayBox.close();
+  prayBox.append(card, closePray);
+  document.body.append(prayBox);
+  const list = card.querySelector('.together-list');
+  const form = card.querySelector('.together-form');
+  const load = async () => {
+    let rows;
+    try { rows = (await sharedDb.collection('requests').get()).docs.map(d => ({ ...d.data(), id: d.id })); } catch { return; }
+    // 글을 누르면 녹색 ✔ (오늘 날짜로 휴대폰에 저장), 모두 체크하면 축포 + 메뉴 「중보 기도」 완료 표시
+    const doneKey = 'my-prayer-notebook:together:' + notebookClock().date;
+    let checked = new Set();
+    try { checked = new Set(JSON.parse(localStorage.getItem(doneKey)) ?? []); } catch {}
+    const allDone = () => rows.length > 0 && rows.every(r => checked.has(r.id));
+    const markNav = () => {
+      const nav = document.querySelector('.nav-pray');
+      if (!nav) return;
+      nav.classList.toggle('pray-complete', allDone());
+      nav.innerHTML = allDone() ? '<span aria-hidden="true">✓</span> 중보 완료' : '<span aria-hidden="true">🙏</span> 중보 기도';
+    };
+    markNav();
+    list.replaceChildren(...rows.sort((a, b) => b.at - a.at).map(r => {
+      const li = element('li');
+      li.classList.toggle('prayed', checked.has(r.id));
+      li.addEventListener('click', event => {
+        if (event.target.closest('button')) return;
+        const was = allDone();
+        checked.has(r.id) ? checked.delete(r.id) : checked.add(r.id);
+        try { localStorage.setItem(doneKey, JSON.stringify([...checked])); } catch {}
+        li.classList.toggle('prayed', checked.has(r.id));
+        markNav();
+        if (!was && allDone()) { fireworks('🎉 모두 중보했어요! 🎉'); playDrop(true); }
+      });
+      li.append(element('strong', r.name + (r.job ? ' ' + r.job : '')), element('p', r.text));
+      // 함께 기도합니다: 누른 사람 이름을 모아 수를 보여 준다
+      const prayed = r.prayed ?? [];
+      const me = state.name || (masterMode ? '마스터' : '');
+      const done = prayed.includes(me);
+      const pray = element('button', (done ? '🙏 함께 기도했어요 · ' : '🙏 함께 기도합니다 · ') + prayed.length, 'together-pray' + (done ? ' done' : ''));
+      pray.type = 'button';
+      pray.title = prayed.join(', ');
+      pray.onclick = async () => {
+        if (!me || done) return;
+        const { id, ...doc } = r;
+        try { await sharedDb.doc('requests/' + id).set({ ...doc, prayed: [...prayed, me] }); } catch {}
+        load();
+      };
+      li.append(pray);
+      if (masterMode || (state.name && personKey(state.name) === personKey(r.name))) {
+        const del = element('button', '삭제', 'together-del');
+        del.type = 'button';
+        del.onclick = async () => { if (!confirm('이 기도제목을 지울까요?')) return; try { await sharedDb.doc('requests/' + r.id).delete(); } catch {} load(); };
+        li.append(del);
+      }
+      return li;
+    }));
+    if (!rows.length) list.append(element('li', '아직 올라온 기도제목이 없어요.', 'together-empty'));
+  };
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const text = form.querySelector('textarea').value.trim();
+    if (!text) return;
+    if (!state.name) { alert('먼저 왼쪽 위 제목을 눌러 내 이름을 넣어 주세요.'); return; }
+    let job = '';
+    try { job = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data()?.job ?? ''; } catch {}
+    try { await sharedDb.collection('requests').add({ name: state.name, job, text, at: Date.now() }); }
+    catch { alert('올리지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    form.querySelector('textarea').value = '';
+    load();
+  });
+  // 메뉴 「내 기도제목」 옆 중보 기도 버튼: 누르면 함께 중보하기 상자로 이동
+  const go = element('a', '', 'nav-add nav-pray');
+  go.href = '#';
+  go.innerHTML = '<span aria-hidden="true">🙏</span> 중보 기도';
+  go.addEventListener('click', event => { event.preventDefault(); load(); prayBox.showModal(); });
+  (document.querySelector('.navigation .nav-add') ?? document.querySelector('.navigation').lastElementChild).after(go);
+  load();
+  window.loadTogether = load;
+  setInterval(load, 60_000);
+}
+
+// 동역자: 「내 기도」를 누르면 내가 입력한 기도제목 목록부터 보여 준다.
+const mineDialog = document.createElement('dialog');
+mineDialog.className = 'status-dialog';
+document.body.append(mineDialog);
+let mineRun = 0;
+async function openMine() {
+  if (!state.name) { openEditor(); return; }
+  const run = ++mineRun; // 두 번 눌려도 마지막 한 번만 그린다(중복 방지)
+  if (!mineDialog.open) { mineDialog.replaceChildren(element('h2', '내 기도제목'), element('p', '불러오는 중…', 'together-empty')); mineDialog.showModal(); }
+  const me = state.people.find(isMine);
+  let notes = [], posts = [];
+  try {
+    const [n, r] = await Promise.all([sharedDb.collection('notes').get(), sharedDb.collection('requests').get()]);
+    const mine = d => personKey(d.name) === personKey(state.name);
+    notes = n.docs.map(d => d.data()).filter(mine);
+    posts = r.docs.map(d => ({ ...d.data(), id: d.id })).filter(mine);
+  } catch {}
+  if (run !== mineRun) return;
+  const list = (items, empty) => {
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(items.length ? items.map(t => element('li', t)) : [element('li', empty, 'together-empty')]));
+    return ul;
+  };
+  const btn = (text, cls, onclick) => { const b = element('button', text, 'status-close ' + cls); b.type = 'button'; b.onclick = onclick; return b; };
+  mineDialog.replaceChildren(
+    element('h2', '내 기도제목'),
+    list([...(me?.topics ?? []), ...notes.filter(n => !n.shared).sort((a, b) => b.at - a.at).map(n => n.text)], '아직 입력한 기도제목이 없어요.'),
+    btn('＋ 기도 내용 입력', '', () => { mineDialog.close(); openNote(false); }),
+    btn('🙏 중보 기도로 올리기', 'note-share', () => { mineDialog.close(); openNote(true); }),
+    btn('✎ 중보 기도 수정하기', 'note-edit', () => {
+      if (!posts.length) { alert('아직 올린 중보 기도가 없어요.'); return; }
+      if (posts.length === 1) { mineDialog.close(); openNote('edit', posts[0]); return; }
+      // 여러 개면 고칠 글을 고른다
+      mineDialog.replaceChildren(element('h2', '수정할 중보 기도를 골라 주세요'),
+        ...posts.sort((a, b) => b.at - a.at).map(r => btn(r.text, 'note-pick', () => { mineDialog.close(); openNote('edit', r); })),
+        btn('뒤로', 'mine-close', openMine));
+    }),
+    element('h2', '중보 기도로 올린 글', 'status-sub'),
+    list(posts.sort((a, b) => b.at - a.at).map(r => r.text), '아직 올린 글이 없어요.'),
+    btn('닫기', 'mine-close', () => mineDialog.close()));
+  if (!mineDialog.open) mineDialog.showModal();
+}
+
+// 기도 내용 입력 창: 저장하기(내 목록에만) / 함께 중보하기(모두의 「함께 중보하기」 상자에도)
+const noteDialog = document.createElement('dialog');
+noteDialog.className = 'status-dialog';
+noteDialog.innerHTML = `<h2>기도 내용 입력</h2>
+  <textarea class="note-text" maxlength="300" rows="5" placeholder="기도 내용을 적어 주세요"></textarea>
+  <div class="note-actions"><button type="button" class="status-close note-save">저장하기</button>
+  <button type="button" class="status-close note-share">🙏 함께 중보하기</button></div>
+  <button type="button" class="status-close mine-close note-cancel">취소</button>`;
+document.body.append(noteDialog);
+let editingPost = null;
+function openNote(share, post) {
+  editingPost = share === 'edit' ? post : null;
+  if (editingPost) {
+    noteDialog.querySelector('h2').textContent = '중보 기도 수정하기';
+    noteDialog.querySelector('.note-save').hidden = false;
+    noteDialog.querySelector('.note-share').hidden = true;
+    noteDialog.querySelector('.note-actions').style.gridTemplateColumns = '1fr';
+    noteDialog.querySelector('.note-text').value = post.text;
+    noteDialog.showModal();
+    return;
+  }
+  noteDialog.querySelector('.note-share').hidden = false;
+  noteDialog.querySelector('h2').textContent = share ? '중보 기도로 올리기' : '기도 내용 입력';
+  noteDialog.querySelector('.note-save').hidden = share;
+  noteDialog.querySelector('.note-share').textContent = share ? '🙏 올리기 (모두와 함께 기도)' : '🙏 함께 중보하기';
+  noteDialog.querySelector('.note-actions').style.gridTemplateColumns = share ? '1fr' : '';
+  noteDialog.querySelector('.note-text').value = '';
+  noteDialog.showModal();
+  noteDialog.querySelector('.note-text').focus();
+}
+noteDialog.querySelector('.note-cancel').onclick = () => { noteDialog.close(); openMine(); };
+for (const [cls, share] of [['.note-save', false], ['.note-share', true]]) noteDialog.querySelector(cls).onclick = async () => {
+  const text = noteDialog.querySelector('.note-text').value.trim();
+  if (!text) return;
+  if (!sharedDb || !state.name) { alert('먼저 이름을 넣고 들어와 주세요.'); return; }
+  if (editingPost) {
+    const { id, ...doc } = editingPost;
+    try { await sharedDb.doc('requests/' + id).set({ ...doc, text, edited: Date.now() }); }
+    catch { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    noteDialog.close();
+    window.loadTogether?.();
+    openMine();
+    return;
+  }
+  try {
+    await sharedDb.collection('notes').add({ name: state.name, text, shared: share, at: Date.now() });
+    if (share) {
+      let job = '';
+      try { job = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data()?.job ?? ''; } catch {}
+      await sharedDb.collection('requests').add({ name: state.name, job, text, at: Date.now(), prayed: [] });
+      window.loadTogether?.();
+    }
+  } catch { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  noteDialog.close();
+  if (share) alert('함께 중보하기에 올렸어요. 모두가 함께 기도해요.');
+  openMine();
+};
+
+// 모든 버튼: 누르면 녹색 ✔ 가 잠깐 떠오른다(눌렸다는 표시)
+document.addEventListener('click', event => {
+  // 상자(기도제목 카드·중보 글)를 눌러도 물방울 소리
+  if (!event.target.closest('button, a, [role=button]') && event.target.closest('.people-list .card, .together-list li')) { playDrop(); return; }
+  const target = event.target.closest('button, a, [role=button]');
+  if (!target) return;
+  playDrop(); // 모든 버튼: 물방울 소리
+  const box = target.getBoundingClientRect();
+  const tick = element('span', '✔', 'tap-check');
+  tick.style.left = Math.min(innerWidth - 34, box.right - 16) + 'px';
+  tick.style.top = Math.max(4, box.top - 14) + 'px';
+  (target.closest('dialog[open]') ?? document.querySelector('dialog[open]') ?? document.body).append(tick); // 열린 창 위에도 보이게
+  setTimeout(() => tick.remove(), 900);
+}, true);
+
+// 모두 기도하면 축포
+function fireworks(text = '🎉 모두 기도했어요! 🎉') {
+  const colors = ['#ff4f8b', '#ffd84f', '#4fffb0', '#4fc3ff', '#c39bff', '#ff9f43'];
+  for (let burst = 0; burst < 3; burst++) setTimeout(() => {
+    const x = innerWidth * (0.2 + 0.3 * burst), y = innerHeight * (0.3 + 0.1 * (burst % 2));
+    for (let i = 0; i < 40; i++) {
+      const p = element('span', '', 'firework');
+      const angle = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 160;
+      p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px`;
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1600);
+    }
+  }, burst * 350);
+  const msg = element('div', text, 'firework-msg');
+  document.body.append(msg);
+  setTimeout(() => msg.remove(), 2600);
+}
+
+// 메뉴 맨 끝 「홈으로」: 처음 입장 화면으로
+{
+  const home = element('a', '', 'nav-add nav-home');
+  home.href = '#';
+  home.innerHTML = '<span aria-hidden="true">⌂</span> 홈으로';
+  home.addEventListener('click', event => { event.preventDefault(); scrollTo(0, 0); document.querySelector('.brand-mark')?.click(); });
+  document.querySelector('.navigation').append(home);
+}

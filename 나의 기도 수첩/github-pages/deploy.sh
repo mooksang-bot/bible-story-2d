@@ -17,3 +17,7 @@ git add -A
 git commit -q -m "${1:-앱 업데이트}" || { echo "바뀐 것 없음"; exit 0; }
 git push -q -u origin main
 echo "배포 완료: $V"
+# 오른쪽 창에 새 버전 띄우기: Pages 반영을 기다린 뒤, 오른쪽 창 "화면 N" 번호로 [수정중 N ^^] 표시
+( for i in {1..40}; do curl -s "https://mooksang-bot.github.io/prayer-notebook/version.json?t=$RANDOM" | grep -q "$V" && break; sleep 3; done
+  N=$(( $(cat ~/.claude/bin/show-right.count 2>/dev/null || echo 0) + 1 ))
+  SHOW_WT="$SRC" ~/.claude/bin/show-right.sh "https://mooksang-bot.github.io/prayer-notebook/?edit=$N&v=$V" "수정중 $N ^^" >/dev/null 2>&1 ) &!

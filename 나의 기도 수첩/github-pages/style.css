@@ -725,7 +725,7 @@ form textarea { resize: vertical; }
 /* ===== 부모님 테마(45~55세): 따뜻한 한지색, 짙은 숲색·금색, 큰 글씨, 반짝임 줄임 ===== */
 :root{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:120%;--ink:#2b2823;--muted:#5d564b;--purple:#2f5d50;--soft-purple:#e8efe9;--line:#e3d9c6;--surface:#fffdf8;background:#f6f0e4}
 body{background:linear-gradient(180deg,#f7f1e5 0%,#f3ecdf 60%,#efe6d4 100%);line-height:1.6}
-h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
+h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.01em}
 .app-header{background:#fffaf0;border-bottom:2px solid #d9c9a8}
 .navigation a{color:#3f3a31}
 .navigation a[data-active]{color:#fff;background:#2f5d50}
@@ -867,3 +867,328 @@ h1,h2,.brand-label{font-weight:800}
 /* 가운데 멈춰 두근거리던 하트(::after) 삭제, 테두리 도는 하트(::before)만 남김 */
 .navigation a::after{display:none!important}
 .navigation a::before{font-size:20px}
+/* 기도 내용은 줄바꿈해서 화면 안에 */
+.current-person li,.current-person ul,.current-person ol,.person-card li{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;max-width:100%}
+/* 마스터 기도 현황 창 */
+.status-dialog{width:min(92vw,440px);border:0;border-radius:22px;padding:20px 18px;background:#fffaf0;color:#2b2b2b;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.status-dialog::backdrop{background:rgba(30,40,35,.45)}
+.status-dialog h2{margin:0;font-size:1.3rem;color:#2f5d50}
+.status-date{margin:4px 0 12px;color:#777;font-size:.9rem}
+.status-dialog table{width:100%;border-collapse:collapse;font-size:1rem}
+.status-dialog th{color:#2f5d50;font-size:.9rem;padding:6px 2px;border-bottom:2px solid #e3d9c4}
+.status-dialog td{text-align:center;padding:9px 2px;border-bottom:1px solid #eee4d2}
+.status-dialog td:first-child{text-align:left;font-weight:700;white-space:nowrap}
+.status-dialog .ok{color:#2f8a5a;font-size:1.2rem}.status-dialog .part{color:#b8893b;font-weight:700}.status-dialog .no{color:#bbb}
+.status-help{font-size:.82rem;color:#888;margin:12px 0}
+.status-close{width:100%;padding:12px;border:0;border-radius:14px;background:#2f5d50;color:#fff;font-size:1rem;font-weight:700}
+.navigation:has(.nav-status) a{flex:1 1 0;width:auto!important;min-width:0;font-size:clamp(.74rem,3.3vw,1rem)!important;padding-inline:3px!important;gap:2px}
+/* 마스터 메뉴 4개: 아이폰에서 겹치지 않게 2줄×2칸 */
+.navigation:has(.nav-status){display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px}
+.navigation:has(.nav-status) a{width:auto!important;min-width:0;font-size:clamp(.9rem,4.2vw,1.05rem)!important;padding:10px 6px!important;justify-content:center}
+@media (max-width:650px){body:has(.nav-status) .app-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
+.edit-badge{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:9999;padding:5px 12px;border-radius:999px;background:#ffcc00;color:#000;font-weight:800;font-size:.85rem;box-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none}
+/* 화면 번호 통일 */
+.gate-verse{margin:0 0 20px;padding:14px 12px;border-radius:16px;background:#f6f0e4;border-left:4px solid #b8893b;color:#3f3a31;font-size:clamp(.95rem,4.2vw,1.1rem);line-height:1.6;word-break:keep-all;text-align:center}
+.gate-verse cite{display:block;margin-top:6px;font-style:normal;font-weight:700;color:#2f5d50;font-size:.9em}
+.gate-pic{width:clamp(72px,24vw,110px);aspect-ratio:1;border-radius:16px;object-fit:cover;box-shadow:0 3px 10px rgba(80,60,20,.25)}
+/* 입장 버튼 사진: 버튼 칸을 꽉 채움 */
+.gate-icons button{padding:0 0 12px!important;overflow:hidden;gap:10px!important}
+.gate-icons .gate-pic{width:100%!important;height:auto;aspect-ratio:1;border-radius:0!important;box-shadow:none!important;display:block}
+/* 기도의 동역자 등록 입력칸 */
+.gate-form input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border:2px solid #d2c3a3;border-radius:14px;font-size:1.05rem;background:#fff}
+.gate-form input[hidden]{display:none}
+.status-sub{margin-top:18px!important;font-size:1.1rem!important}
+/* 함께 기도해 주세요 */
+.together{margin-top:16px}
+.together-form textarea{width:100%;box-sizing:border-box;padding:12px;border:2px solid #d2c3a3;border-radius:14px;font:inherit;font-size:1rem;resize:vertical;background:#fff}
+.together-form .primary-button{width:100%;margin-top:8px}
+.together-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.together-list li{position:relative;padding:12px 14px;border-radius:14px;background:#f6f0e4;border-left:4px solid #b8893b;word-break:keep-all;overflow-wrap:anywhere}
+.together-list strong{color:#2f5d50}
+.together-list p{margin:4px 0 0;white-space:pre-wrap}
+.together-del{position:absolute;right:8px;top:8px;border:0;background:none;color:#a33;font-size:.85rem}
+.together-empty{background:none!important;border:0!important;color:#888;text-align:center}
+.gate-choice{display:grid;gap:12px}
+.gate-choice[hidden]{display:none}
+.gate-choice [data-mode]{padding:18px 12px;border:2px solid #d2c3a3;border-radius:18px;background:#fffdf8;color:#2b2823;font-size:clamp(1rem,4.6vw,1.2rem);font-weight:700;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-choice [data-mode="join"]{background:linear-gradient(180deg,#3a7d68,#2f5d50);color:#fff;border-color:#2f5d50}
+.gate-back2{border:0;background:none;color:#777;font-size:1rem;padding:8px}
+.mine-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.mine-list li{padding:11px 13px;border-radius:12px;background:#f6f0e4;border-left:4px solid #b8893b;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.mine-close{margin-top:10px;background:#8a8172!important}
+.note-text{width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border:2px solid #d2c3a3;border-radius:14px;font:inherit;font-size:1.05rem;resize:vertical;background:#fff}
+.note-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note-share{background:linear-gradient(180deg,#c99a45,#b8893b)!important}
+.note-cancel{margin-top:8px}
+.together-pray{margin-top:8px;padding:7px 12px;border:2px solid #2f5d50;border-radius:999px;background:#fff;color:#2f5d50;font-size:.9rem;font-weight:700}
+.together-pray.done{background:#2f5d50;color:#fff}
+/* 메뉴 버튼이 4개 이상: 휴대폰에서 겹치지 않게 칸 나눔 (동역자 4개=2×2, 마스터 5개=3칸×2줄) */
+@media (max-width:650px){
+  .navigation:has(.nav-pray){display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .navigation:has(.nav-pray):has(.nav-status){grid-template-columns:repeat(3,1fr)}
+  .navigation:has(.nav-pray) a{width:auto!important;min-width:0;padding:10px 4px!important;justify-content:center;font-size:clamp(.82rem,3.8vw,1rem)!important}
+  body:has(.nav-pray) .app-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+.together{scroll-margin-top:90px}
+.mine-list+.status-close{margin-bottom:8px}
+.status-dialog .note-share{margin-top:0}
+.tap-check{position:fixed;z-index:2147483646;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;animation:tapcheck .9s ease-out forwards}
+@keyframes tapcheck{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1)}100%{transform:translateY(-14px);opacity:0}}
+dialog .tap-check{position:fixed}
+.status-dialog .note-edit{background:#fff!important;color:#2f5d50!important;border:2px solid #2f5d50!important;margin-top:8px}
+.status-dialog .note-pick{display:block;margin:8px 0;background:#f6f0e4!important;color:#2b2823!important;text-align:left;font-weight:500;white-space:pre-wrap;word-break:keep-all}
+.gate-partners{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:#f6f0e4;font-size:clamp(.9rem,4vw,1.05rem);color:#3f3a31}
+.gate-partners[hidden]{display:none}
+.gate-partners b{color:#2f5d50;font-size:1.2em}
+.gate-view{flex:none;padding:10px 14px;border:0;border-radius:12px;background:linear-gradient(180deg,#3a7d68,#2f5d50);color:#fff;font-weight:700;font-size:.95em}
+.partner-row{display:flex;justify-content:space-between;gap:10px}
+.partner-row strong{color:#2f5d50}
+.partner-row span{color:#7a6a4a}
+.gate-icons .gate-partners .gate-view{display:block;padding:10px 14px!important;border:0;border-radius:12px;box-shadow:none;min-width:0;white-space:nowrap;font-size:.95em;color:#fff;background:linear-gradient(180deg,#3a7d68,#2f5d50)}
+/* 동역자 수 상자 위, 보기 버튼 아래 */
+.gate-partners{flex-direction:column;align-items:stretch;gap:8px;padding:0!important;background:none!important}
+.gate-partners>span{display:block;text-align:center;padding:12px;border:2px solid #d2c3a3;border-radius:14px;background:#fffdf8;font-weight:700;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-icons .gate-partners .gate-view{width:100%;padding:13px!important;font-size:1.05em}
+/* 동역자 상자·보기 버튼 블링블링 */
+.gate-partners>span,.gate-icons .gate-partners .gate-view{position:relative;overflow:hidden;border:0!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.gate-partners>span{background:linear-gradient(120deg,#ff8fb1,#ffb86b,#ffe066,#7ee8a5,#7cc8ff,#c39bff,#ff8fb1)!important;background-size:300% 100%!important;animation:bling-bg 6s linear infinite;box-shadow:0 0 0 2px #fff inset,0 6px 18px rgba(255,140,180,.45)!important}
+.gate-partners>span b{color:#fff!important;font-size:1.35em}
+.gate-icons .gate-partners .gate-view{background:linear-gradient(120deg,#2f8f6f,#4cc38a,#f5c542,#4cc38a,#2f8f6f)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite;box-shadow:0 0 0 2px #fff inset,0 6px 18px rgba(60,180,120,.45)!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:bling-shine 2.6s ease-in-out infinite;pointer-events:none}
+.gate-icons .gate-partners .gate-view::after{animation-delay:1.3s}
+.gate-partners>span::before{content:"✨";position:absolute;right:10px;top:50%;transform:translateY(-50%);animation:bling-star 1.6s ease-in-out infinite}
+@keyframes bling-bg{to{background-position:300% 0}}
+@keyframes bling-shine{0%{left:-60%}60%,100%{left:130%}}
+@keyframes bling-star{50%{transform:translateY(-50%) scale(1.4) rotate(20deg);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.gate-partners>span,.gate-partners .gate-view,.gate-partners>span::after,.gate-partners .gate-view::after,.gate-partners>span::before{animation:none!important}}
+/* 입장 사진 버튼(마스터·동역자) 테두리 네온 블링블링 */
+.gate-icons button[data-role]{border:3px solid #ff4fd8!important;animation:gate-neon 3s linear infinite}
+.gate-icons button[data-role="guest"]{animation-delay:-1.5s}
+@keyframes gate-neon{
+  0%{border-color:#ff4fd8;box-shadow:0 0 6px #ff4fd8,0 0 16px #ff4fd8aa,0 0 30px #ff4fd855}
+  25%{border-color:#ffd84f;box-shadow:0 0 6px #ffd84f,0 0 18px #ffd84faa,0 0 34px #ffd84f55}
+  50%{border-color:#4fffb0;box-shadow:0 0 6px #4fffb0,0 0 16px #4fffb0aa,0 0 30px #4fffb055}
+  75%{border-color:#4fc3ff;box-shadow:0 0 6px #4fc3ff,0 0 18px #4fc3ffaa,0 0 34px #4fc3ff55}
+  100%{border-color:#ff4fd8;box-shadow:0 0 6px #ff4fd8,0 0 16px #ff4fd8aa,0 0 30px #ff4fd855}}
+@media (prefers-reduced-motion:reduce){.gate-icons button[data-role]{animation:none}}
+/* 입장 화면 말씀 상자: 네온·블링 분위기에 맞춤 */
+.gate-verse{position:relative;overflow:hidden;border:3px solid #ffd84f!important;border-left-width:3px!important;background:linear-gradient(135deg,#fff8e6,#fff0f7,#eefcff)!important;color:#2b2823!important;font-weight:600;animation:gate-neon 3s linear infinite;animation-delay:-.75s}
+.gate-verse::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:bling-shine 3.4s ease-in-out infinite;pointer-events:none}
+.gate-verse::before{content:"✨";position:absolute;right:10px;top:8px;animation:bling-star 1.8s ease-in-out infinite}
+.gate-verse cite{display:inline-block!important;margin-top:10px!important;padding:4px 14px;border-radius:999px;background:linear-gradient(120deg,#2f8f6f,#4cc38a,#f5c542,#4cc38a,#2f8f6f);background-size:300% 100%;animation:bling-bg 5s linear infinite;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.gate-verse,.gate-verse::after,.gate-verse::before,.gate-verse cite{animation:none!important}}
+/* 입장 화면 글자 가독성 */
+.gate-partners>span{color:#2a1238!important;text-shadow:0 0 6px #fff,0 0 2px #fff!important;font-size:clamp(1.05rem,4.6vw,1.2rem);font-weight:800}
+.gate-partners>span b{color:#b0125b!important;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.gate-icons .gate-partners .gate-view{background:linear-gradient(120deg,#17604a,#2a8a68,#17604a,#2a8a68)!important;background-size:300% 100%!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after,.gate-verse::after{opacity:.45}
+.gate-verse{color:#1d1a14!important;font-weight:700!important;font-size:clamp(1.02rem,4.5vw,1.18rem)!important;line-height:1.7!important}
+.gate-verse cite{background:linear-gradient(120deg,#17604a,#2a8a68,#17604a)!important;background-size:300% 100%!important;font-size:1em!important}
+.gate-icons button[data-role]{color:#1d1a14!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important}
+.pray-dialog{max-height:88vh;overflow:auto;padding:12px!important}
+.pray-dialog .together{margin:0;box-shadow:none}
+/* 청년들을 위한 기도 상자 삭제(요청) */
+.intercession{display:none!important}
+.devotion{grid-template-columns:1fr!important}
+/* 기도제목 카드: 누르면 녹색 ✔ */
+.people-list .card{position:relative;cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.people-list .card.prayed{border-color:#22a45d!important;box-shadow:0 0 0 3px #22a45d55,0 6px 16px rgba(34,164,93,.25)!important}
+.people-list .card.prayed::after{content:"✔";position:absolute;right:12px;bottom:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:24px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tapcheck-in .35s ease-out}
+@keyframes tapcheck-in{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+/* 축포 */
+.firework{position:fixed;z-index:2147483645;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:firework 1.5s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes firework{0%{transform:translate(0,0) scale(1.4);opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) scale(.4);opacity:0}}
+.firework-msg{position:fixed;z-index:2147483646;left:50%;top:40%;transform:translate(-50%,-50%);padding:16px 26px;border-radius:999px;background:linear-gradient(120deg,#ff4f8b,#ffb84f,#4fc38a,#4fc3ff);color:#fff;font-size:clamp(1.2rem,6vw,1.6rem);font-weight:900;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:none;animation:fwmsg 2.6s ease-out forwards}
+@keyframes fwmsg{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+/* 완료한 아침·점심·저녁 상자 블링블링 */
+.periods button.period-complete,.periods .period-complete{position:relative;overflow:hidden;border:3px solid #ffd84f!important;background:linear-gradient(120deg,#fff3c4,#ffe0f0,#d9fff0,#dff3ff,#fff3c4)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite,gate-neon 3s linear infinite}
+.periods .period-complete::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:bling-shine 2.4s ease-in-out infinite;pointer-events:none}
+.periods .period-complete .period-status{color:#17804f!important;font-weight:900}
+@media (prefers-reduced-motion:reduce){.periods .period-complete,.periods .period-complete::after{animation:none!important}}
+/* 함께 중보하기 글: 누르면 녹색 ✔ */
+.together-list li:not(.together-empty){cursor:pointer;padding-right:56px}
+.together-list li.prayed{border-left-color:#22a45d!important;box-shadow:0 0 0 3px #22a45d55}
+.together-list li.prayed::after{content:"✔";position:absolute;right:10px;bottom:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:21px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tapcheck-in .35s ease-out}
+/* 모두 중보하면 메뉴 「중보 기도」 블링블링 완료 */
+.navigation a.pray-complete{overflow:hidden!important;border:3px solid #ffd84f!important;background:linear-gradient(120deg,#ff4f8b,#ffb84f,#2a8a68,#4fc3ff,#ff4f8b)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite,gate-neon 3s linear infinite!important}
+.navigation a.pray-complete::after{content:""!important;display:block!important;position:absolute;inset:0 auto 0 -60%!important;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent)!important;transform:skewX(-20deg);animation:bling-shine 2.4s ease-in-out infinite!important;font-size:0!important}
+#prayer-nav.pray-complete #prayer-nav-label::after{content:" ✓"}
+@media (max-width:650px){.navigation:has(.nav-home){grid-template-columns:repeat(3,1fr)!important}}
+.navigation .nav-home{background:linear-gradient(180deg,#6b5a3e,#4e4130)!important}
+/* 완료된 박스: 2.5D(입체로 떠오른 상자) */
+.navigation a.pray-complete,.periods .period-complete{
+  animation:bling-bg 5s linear infinite!important;
+  border:2px solid #fff6c9!important;
+  transform:translateY(-4px) perspective(400px) rotateX(8deg);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 #b8893b,0 6px 0 2px #8a6420,0 12px 18px rgba(80,50,10,.35)!important}
+.people-list .card.prayed,.together-list li.prayed{
+  transform:translateY(-4px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 6px 0 #1d8a4e,0 6px 0 2px #146b3b,0 14px 20px rgba(20,90,50,.28)!important;
+  transition:transform .2s,box-shadow .2s}
+.people-list .card.prayed::after,.together-list li.prayed::after{box-shadow:0 3px 0 #146b3b,0 5px 8px rgba(0,0,0,.25)!important}
+@media (prefers-reduced-motion:reduce){.navigation a.pray-complete,.periods .period-complete{animation:none!important}}
+/* ===== 전체 2.5D 블링블링 스타일 ===== */
+/* 창·상자: 떠오른 입체 + 은은한 무지개 빛 */
+.card,.status-dialog,.gate-box,.gate-verse,.together-list li,.mine-list li{
+  border:2px solid #fff6dc!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.06),0 6px 0 #e2cf9f,0 7px 0 1px #c9ad6e,0 14px 22px rgba(90,60,20,.22)!important;
+  animation:bling-glow 6s ease-in-out infinite}
+.together-list li,.mine-list li{animation:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 4px 0 #e2cf9f,0 5px 0 1px #c9ad6e,0 9px 14px rgba(90,60,20,.18)!important}
+@keyframes bling-glow{
+  0%,100%{filter:drop-shadow(0 0 0 transparent)}
+  25%{filter:drop-shadow(0 0 6px rgba(255,120,200,.35))}
+  50%{filter:drop-shadow(0 0 6px rgba(255,216,79,.4))}
+  75%{filter:drop-shadow(0 0 6px rgba(79,195,255,.35))}}
+/* 버튼: 눌리는 입체 버튼 */
+.primary-button,.status-close,.text-button,.gate-choice [data-mode],.gate-back,.together-pray,.navigation a:not(.pray-complete),.periods button:not(.period-complete){
+  position:relative;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 rgba(0,0,0,.28),0 9px 14px rgba(0,0,0,.18)!important;
+  transform:translateY(-2px);
+  transition:transform .08s,box-shadow .08s}
+.primary-button:active,.status-close:active,.text-button:active,.gate-choice [data-mode]:active,.gate-back:active,.together-pray:active,.navigation a:not(.pray-complete):active,.periods button:not(.period-complete):active{
+  transform:translateY(3px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 0 0 rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.18)!important}
+/* 사진 입장 버튼: 입체 + 기존 네온 유지 */
+.gate-icons button[data-role]{transform:translateY(-3px)}
+.gate-icons button[data-role]:active{transform:translateY(2px)}
+/* 반짝이는 빛줄기: 주요 버튼 */
+.primary-button,.status-close{overflow:hidden;background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%),var(--btn-bg,none);background-size:250% 100%,100% 100%;animation:btn-shine 3.2s ease-in-out infinite}
+@keyframes btn-shine{0%{background-position:150% 0,0 0}60%,100%{background-position:-100% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.card,.status-dialog,.gate-box,.gate-verse,.primary-button,.status-close{animation:none!important}}
+/* ===== 작은 버튼: 9번 남색+금테 2.5D 사탕 버튼 (가벼운 CSS만) ===== */
+.navigation a:not(.pray-complete),.navigation .nav-add:not(.pray-complete),.navigation .nav-home,.text-button,.together-pray,.gate-back,.gate-back2,.together-del{
+  background:linear-gradient(180deg,#3a5aa0 0%,#22397a 45%,#16285a 100%)!important;
+  color:#fff3c8!important;
+  border:2px solid #e0b347!important;
+  border-radius:999px!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.45);
+  font-weight:800!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 7px 10px rgba(10,20,50,.3)!important;
+  transform:translateY(-2px);
+  animation:none!important}
+.navigation a:not(.pray-complete):active,.navigation .nav-home:active,.text-button:active,.together-pray:active,.gate-back:active,.gate-back2:active,.together-del:active{
+  transform:translateY(2px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 1px 0 #a7801f,0 2px 4px rgba(10,20,50,.3)!important}
+.navigation a[data-active]:not(.pray-complete){background:linear-gradient(180deg,#4a6fc0 0%,#2b4a96 45%,#1c3270 100%)!important;border-color:#ffd45e!important}
+.text-button,.together-del{padding:6px 12px!important}
+.together-pray.done{background:linear-gradient(180deg,#e9c25a,#c8952c)!important;color:#1c2a55!important;text-shadow:none}
+/* 휴대폰 최적화: 무거운 효과 끄기 (상자 빛 필터·버튼 빛줄기) */
+.card,.status-dialog,.gate-box,.gate-verse{animation:none!important;filter:none!important}
+.primary-button,.status-close{animation:none!important}
+/* 완료된 박스도 9번(남색+금테) 스타일: 금테 더 두껍고 금빛 글씨, 별 장식 */
+.navigation a.pray-complete,.periods .period-complete{
+  background:radial-gradient(circle at 14% 30%,#ffd45e 0 1.5px,transparent 2px),radial-gradient(circle at 86% 70%,#ffd45e 0 1.5px,transparent 2px),radial-gradient(circle at 75% 22%,#fff3c8 0 1px,transparent 1.5px),linear-gradient(180deg,#3a5aa0 0%,#22397a 45%,#16285a 100%)!important;
+  background-size:auto!important;
+  color:#ffd45e!important;
+  border:3px solid #ffcf4a!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.5);
+  font-weight:900!important;
+  animation:none!important;
+  transform:translateY(-2px)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 0 10px rgba(255,207,74,.55),0 7px 10px rgba(10,20,50,.3)!important}
+.navigation a.pray-complete::after,.periods .period-complete::after{display:none!important}
+.periods .period-complete *,.periods .period-complete .period-status{color:#ffd45e!important}
+/* ===================== 전체 9번 테마: 남색 + 금테 (첫 화면부터 모든 창) ===================== */
+:root{--n1:#2c4688;--n2:#1d3270;--n3:#14244f;--gold:#e0b347;--gold2:#ffd45e;--ink:#fff3c8}
+html,body{background:radial-gradient(circle at 20% 10%,#ffd45e22 0 1px,transparent 2px) 0 0/90px 90px,radial-gradient(circle at 70% 60%,#ffffff1c 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(180deg,#14244f,#0d1838)!important;color:var(--ink)!important}
+.app-header{background:linear-gradient(180deg,#1d3270,#14244f)!important;border-bottom:2px solid var(--gold)!important;box-shadow:0 3px 0 #a7801f,0 6px 14px rgba(0,0,0,.35)!important}
+.brand,.brand-label,#brand-title,#notebook-name{color:var(--gold2)!important}
+/* 창·상자 */
+.card,.people-list .card,.status-dialog,dialog,#person-dialog,#name-dialog,#meditation-dialog,.gate-box,.gate-verse,.journey-copy,.page-heading,.periods button,.periods .period{
+  background:linear-gradient(180deg,var(--n1) 0%,var(--n2) 50%,var(--n3) 100%)!important;
+  color:var(--ink)!important;
+  border:2px solid var(--gold)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 5px 0 #a7801f,0 9px 16px rgba(0,0,0,.35)!important;
+  animation:none!important;filter:none!important}
+.gate{background:radial-gradient(circle at 20% 10%,#ffd45e22 0 1px,transparent 2px) 0 0/90px 90px,linear-gradient(180deg,#14244f,#0d1838)!important}
+/* 글씨 */
+.card *,.status-dialog *,dialog *,.gate-box *,.journey-copy *,.page-heading *,.periods button *{color:inherit}
+.card h1,.card h2,.card h3,dialog h1,dialog h2,dialog h3,.gate-box h1,.page-heading h1,.page-heading a,.person-heading h2,.together-list strong,.partner-row strong,.status-dialog th,#meditation-reference,.card-heading h2,.reading .eyebrow,.journey-copy p:first-child{color:var(--gold2)!important}
+.prayer-text,.prayer-text *,.card li,.card p,.status-dialog td,.journey-copy,.mine-list li,.together-list p{color:var(--ink)!important}
+.person-day,.status-date,.status-help,.together-empty,.partner-row span,.period-status{color:#c9d3f5!important}
+.card-icon{background:rgba(255,212,94,.15)!important;color:var(--gold2)!important}
+/* 목록 안 작은 항목 */
+.together-list li,.mine-list li{background:rgba(255,255,255,.08)!important;border:1px solid rgba(224,179,71,.5)!important;border-left:4px solid var(--gold)!important;box-shadow:0 3px 0 rgba(0,0,0,.25)!important}
+.status-dialog th,.status-dialog td{border-color:rgba(224,179,71,.35)!important}
+.status-dialog .ok{color:#5dff9c!important}.status-dialog .part{color:var(--gold2)!important}
+/* 입력칸은 밝게(잘 보이게) */
+input,textarea,select{background:#fffdf5!important;color:#1d1a14!important;border:2px solid var(--gold)!important}
+/* 큰 버튼도 9번 */
+.primary-button,.status-close,#person-dialog .primary-button,.gate-choice [data-mode],.gate-icons .gate-partners .gate-view{
+  background:linear-gradient(180deg,#3a5aa0 0%,#22397a 45%,#16285a 100%)!important;color:#fff3c8!important;border:2px solid var(--gold)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 7px 10px rgba(0,0,0,.3)!important;animation:none!important}
+.note-share,.gate-choice [data-mode="join"]{background:linear-gradient(180deg,#f2cf6a,#d6a23a 55%,#b98222)!important;color:#14244f!important;text-shadow:none}
+/* 입장 화면 */
+.gate-icons button[data-role]{background:var(--n2)!important;color:var(--gold2)!important}
+.gate-partners>span{background:linear-gradient(180deg,var(--n1),var(--n3))!important;color:var(--ink)!important;text-shadow:none!important;border:2px solid var(--gold)!important;animation:none!important}
+.gate-partners>span b{color:var(--gold2)!important;text-shadow:none!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after,.gate-verse::after{display:none!important}
+.gate-verse cite{background:var(--gold)!important;color:#14244f!important;text-shadow:none!important;animation:none!important}
+/* 선택된 아침·점심·저녁 */
+.periods button[aria-pressed="true"]:not(.period-complete),.periods .period-active{border-color:var(--gold2)!important;box-shadow:0 0 0 2px var(--gold2),0 5px 0 #a7801f!important}
+/* 아래 메뉴 바탕 */
+.navigation{background:linear-gradient(180deg,#1d3270,#0d1838)!important;border-top:2px solid var(--gold)!important}
+.notice,.period-notice{color:var(--gold2)!important}
+.gate-verse cite{display:table!important;margin:10px auto 0!important}
+/* ===================== 심플 2D 한국풍 테마 (한지 + 먹 + 단청) ===================== */
+:root{--hanji:#f6f0e2;--hanji2:#fffaf0;--ink:#2b2520;--jjok:#2b4c7e;--jjok2:#1f3a63;--ju:#b8402e;--hwang:#d9a521;--nok:#3b7d4f;--line:#cbb994}
+html,body{background:var(--hanji) repeating-linear-gradient(0deg,transparent 0 46px,rgba(150,120,70,.05) 46px 47px)!important;color:var(--ink)!important}
+.gate{background:var(--hanji)!important}
+/* 위 제목 줄: 단청 띠 */
+.app-header{background:var(--hanji2)!important;border-bottom:0!important;box-shadow:none!important;background-image:linear-gradient(90deg,var(--jjok) 0 25%,var(--ju) 25% 50%,var(--hwang) 50% 75%,var(--nok) 75%)!important;background-size:100% 4px!important;background-repeat:no-repeat!important;background-position:bottom!important}
+.brand,.brand-label,#brand-title,#notebook-name{color:var(--ink)!important}
+h1,h2,h3,.gate-box h1,#brand-title{font-family:'Noto Sans KR',sans-serif!important}
+/* 창·상자: 한지 카드 + 먹선 */
+.card,.people-list .card,.status-dialog,dialog,#person-dialog,#name-dialog,#meditation-dialog,.gate-box,.gate-verse,.journey-copy,.page-heading,.periods button,.periods .period{
+  background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;
+  box-shadow:0 2px 0 rgba(43,37,32,.08)!important;animation:none!important;filter:none!important;transform:none!important}
+.card h1,.card h2,.card h3,dialog h1,dialog h2,dialog h3,.gate-box h1,.page-heading h1,.page-heading a,.person-heading h2,.together-list strong,.partner-row strong,.status-dialog th,.card-heading h2,.journey-copy p:first-child{color:var(--jjok2)!important}
+#meditation-reference,.reading .eyebrow{color:var(--ju)!important}
+.prayer-text,.prayer-text *,.card li,.card p,.status-dialog td,.journey-copy,.mine-list li,.together-list p{color:var(--ink)!important}
+.person-day,.status-date,.status-help,.together-empty,.partner-row span,.period-status{color:#7a6a52!important}
+.card-icon{background:#efe5cf!important;color:var(--ju)!important}
+.together-list li,.mine-list li{background:#fbf5e8!important;border:1px solid var(--line)!important;border-left:4px solid var(--ju)!important;box-shadow:none!important;transform:none!important}
+.status-dialog th,.status-dialog td{border-color:#e3d6bb!important}
+.status-dialog .ok{color:var(--nok)!important}.status-dialog .part{color:var(--hwang)!important}
+input,textarea,select{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
+/* 버튼: 쪽빛 단색, 평면 */
+.navigation a:not(.pray-complete),.navigation .nav-add:not(.pray-complete),.navigation .nav-home,.text-button,.together-pray,.gate-back,.gate-back2,.together-del,.primary-button,.status-close,#person-dialog .primary-button,.gate-choice [data-mode],.gate-icons .gate-partners .gate-view{
+  background:var(--jjok)!important;color:#fff!important;border:0!important;border-radius:12px!important;text-shadow:none!important;
+  box-shadow:0 2px 0 var(--jjok2)!important;transform:none!important;animation:none!important;font-weight:700!important}
+.navigation a[data-active]:not(.pray-complete){background:var(--jjok2)!important;box-shadow:inset 0 -3px 0 var(--hwang)!important}
+.text-button,.together-del{background:#efe5cf!important;color:var(--jjok2)!important;box-shadow:none!important}
+.remove-button,.together-del{color:var(--ju)!important}
+.navigation .nav-home{background:#6b5a3e!important;box-shadow:0 2px 0 #4e4130!important}
+.note-share,.gate-choice [data-mode="join"]{background:var(--ju)!important;color:#fff!important;box-shadow:0 2px 0 #8a2e20!important}
+.status-close.mine-close{background:#8a7d66!important;box-shadow:0 2px 0 #6b604d!important}
+.together-pray{background:#fff!important;color:var(--jjok)!important;border:1.5px solid var(--jjok)!important;box-shadow:none!important}
+.together-pray.done{background:var(--jjok)!important;color:#fff!important}
+.primary-button:active,.status-close:active,.navigation a:active,.text-button:active,.gate-choice [data-mode]:active{transform:translateY(2px)!important;box-shadow:none!important}
+/* 완료 표시: 붉은 도장(낙관) 느낌 */
+.navigation a.pray-complete,.periods .period-complete{background:var(--ju)!important;color:#fff!important;border:2px solid #fff3e0!important;outline:2px solid var(--ju);box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important}
+.periods .period-complete *,.periods .period-complete .period-status{color:#fff!important}
+/* 체크한 카드: 초록 선 */
+.people-list .card.prayed,.together-list li.prayed{border-color:var(--nok)!important;box-shadow:0 0 0 2px var(--nok)!important;transform:none!important}
+.people-list .card.prayed::after,.together-list li.prayed::after{background:var(--nok)!important;box-shadow:none!important}
+/* 아래 메뉴 바탕 */
+.navigation{background:var(--hanji2)!important;border-top:1.5px solid var(--line)!important;box-shadow:0 -2px 8px rgba(43,37,32,.06)!important}
+.notice,.period-notice{color:var(--ju)!important}
+/* 입장 화면 */
+.gate-icons button[data-role]{background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 0 rgba(43,37,32,.08)!important;animation:none!important;transform:none!important}
+.gate-partners>span{background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;text-shadow:none!important;animation:none!important;box-shadow:none!important}
+.gate-partners>span b{color:var(--ju)!important}
+.gate-partners>span::before,.gate-verse::before{display:none!important}
+.gate-verse{border-left:4px solid var(--ju)!important;font-weight:600!important}
+.gate-verse cite{background:none!important;color:var(--ju)!important;padding:0!important}
+.edit-badge{font-family:inherit}
+.gate-box{padding:20px 16px!important}
+/* 입장 화면: 휴대폰 한 화면에 다 들어오게 */
+.gate{overflow-y:auto!important;align-items:flex-start!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)!important}
+.gate-box{margin:auto!important;width:min(100%,420px)!important;padding:14px 12px!important}
+.gate-box h1{font-size:clamp(1.35rem,6.2vw,1.8rem)!important;margin:0 0 10px!important}
+.gate-verse{font-size:clamp(.82rem,3.9vw,1rem)!important;line-height:1.55!important;padding:10px 8px!important;margin:0 0 12px!important;white-space:nowrap}
+.gate-icons{gap:10px!important}
+.gate-icons .gate-pic{aspect-ratio:4/3!important}
+.gate-icons button[data-role]{font-size:clamp(.95rem,4.4vw,1.1rem)!important;padding-bottom:8px!important;gap:6px!important}
+.gate-partners>span{padding:9px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
+.gate-icons .gate-partners .gate-view{padding:10px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
