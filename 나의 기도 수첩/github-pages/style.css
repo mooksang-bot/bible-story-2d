@@ -1192,3 +1192,4 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .gate-icons button[data-role]{font-size:clamp(.95rem,4.4vw,1.1rem)!important;padding-bottom:8px!important;gap:6px!important}
 .gate-partners>span{padding:9px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
 .gate-icons .gate-partners .gate-view{padding:10px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
+.status-dialog .partner-del{padding:4px 10px!important;font-size:.85rem!important;color:var(--ju)!important}

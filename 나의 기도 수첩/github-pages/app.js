@@ -1126,12 +1126,20 @@ if (masterMode && sharedDb) {
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
       '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
-      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th></tr>' +
+      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
-          [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') + '</tr>').join('') + '</table>'
+          [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') +
+          '<td><button type="button" class="text-button partner-del" data-name="' + element('span', r.name).innerHTML.replace(/"/g, '&quot;') + '">삭제</button></td></tr>').join('') + '</table>'
         : '<p>아직 등록한 분이 없어요.</p>') +
       '<p class="status-help">비밀번호는 마스터 화면에만 보여요.</p><button type="button" class="status-close">닫기</button>';
     box.querySelector('.status-close').onclick = () => box.close();
+    // 마스터: 기도의 동역자 삭제(등록 정보만 지움, 올린 중보 글은 남음)
+    for (const del of box.querySelectorAll('.partner-del')) del.onclick = async () => {
+      const name = del.dataset.name;
+      if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름과 비밀번호로 들어올 수 없어요.')) return;
+      try { await sharedDb.doc('partners/' + docKey(personKey(name))).delete(); } catch { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      show();
+    };
   };
   const link = element('a', '', 'nav-add nav-status');
   link.href = '#';
