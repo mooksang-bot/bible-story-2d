@@ -4,12 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>성경필사</title>
-<!-- 실제 기록(구글 시트 '성경필사')이 있는 Apps Script 판으로 보낸다. 옛 GitHub 판은 old-shared-db.html -->
-<meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbwgFImDANJyedGF7KjjhU2lUaxOmyp-kRZtTJvDlaQluU2kmy92oiqLccUdagx-kdwb0Q/exec">
-<script>location.replace('https://script.google.com/macros/s/AKfycbwgFImDANJyedGF7KjjhU2lUaxOmyp-kRZtTJvDlaQluU2kmy92oiqLccUdagx-kdwb0Q/exec')</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="성경필사">
+<meta name="theme-color" content="#2a0a12">
+<script>
+// 홈 화면 아이콘으로 열면(또는 ?app=1) 실제 기록이 있는 Apps Script 앱으로 바로 이동.
+// 사파리에서 그냥 열면 이 페이지에 머물러야 "홈 화면에 추가" 때 아이콘이 붙는다.
+var APP='https://script.google.com/macros/s/AKfycbwgFImDANJyedGF7KjjhU2lUaxOmyp-kRZtTJvDlaQluU2kmy92oiqLccUdagx-kdwb0Q/exec';
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||/[?&]app=1/.test(location.search))location.replace(APP);
+</script>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:radial-gradient(circle at 50% 35%,#6e1a2b,#1c060c);color:#f4be46;font-family:-apple-system,sans-serif;text-align:center}
+img{width:132px;height:132px;border-radius:30px;box-shadow:0 0 30px rgba(244,190,70,.45)}
+a.go{display:block;width:100%;max-width:320px;padding:16px;border-radius:16px;border:2px solid #f4be46;background:#f4be46;color:#2a0a12;font-size:20px;font-weight:800;text-decoration:none;box-shadow:0 0 18px rgba(244,190,70,.6)}
+.tip{max-width:320px;font-size:15px;line-height:1.6;color:#f6dca0;border:1px solid rgba(244,190,70,.5);border-radius:14px;padding:12px 14px}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px">
-<p>성경필사 앱으로 이동 중…</p>
-<p><a href="https://script.google.com/macros/s/AKfycbwgFImDANJyedGF7KjjhU2lUaxOmyp-kRZtTJvDlaQluU2kmy92oiqLccUdagx-kdwb0Q/exec">바로 가기</a></p>
+<body>
+<img src="icon-512.png" alt="성경필사 아이콘">
+<h1 style="margin:0;font-size:28px">성경필사 · 아론과 훌</h1>
+<a class="go" href="https://script.google.com/macros/s/AKfycbwgFImDANJyedGF7KjjhU2lUaxOmyp-kRZtTJvDlaQluU2kmy92oiqLccUdagx-kdwb0Q/exec">앱 열기</a>
+<p class="tip">아이폰 홈 화면에 추가하기<br>사파리 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b> → <b>추가</b></p>
 </body>
 </html>
