@@ -1193,3 +1193,23 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .gate-partners>span{padding:9px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
 .gate-icons .gate-partners .gate-view{padding:10px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
 .status-dialog .partner-del{padding:4px 10px!important;font-size:.85rem!important;color:var(--ju)!important}
+/* 기도 현황 창: 한 화면, 글씨 안 겹치게 */
+.status-dialog{width:min(94vw,440px)!important;max-height:88svh!important;overflow-y:auto!important;padding:14px 12px!important}
+.status-dialog table{font-size:clamp(.85rem,3.9vw,1rem)!important;table-layout:auto}
+.status-dialog th,.status-dialog td{white-space:nowrap!important;padding:7px 4px!important;font-size:inherit!important}
+.status-dialog th{font-size:.85em!important}
+.status-dialog .partner-del{white-space:nowrap!important;padding:4px 8px!important;font-size:.8rem!important;line-height:1.2!important}
+.status-dialog h2{font-size:clamp(1.05rem,5vw,1.25rem)!important}
+.status-help{font-size:.78rem!important;margin:8px 0!important}
+.status-dialog .status-close{padding:10px!important}
+.gate-error{white-space:pre-line!important;word-break:keep-all!important;font-size:clamp(.88rem,4vw,1rem)!important;line-height:1.5!important;margin:4px 0 12px!important;color:var(--ju)!important;text-align:center}
+.gate-title{font-size:clamp(1.1rem,5.4vw,1.4rem)!important;white-space:nowrap}
+.gate-choice [data-mode="login"]{background:var(--nok)!important;color:#fff!important;box-shadow:0 2px 0 #2a5c39!important}
+/* 응답된 기도 */
+.gate-icons .gate-partners .gate-answers{display:block;width:100%;padding:12px!important;border:0!important;border-radius:12px!important;background:var(--hwang)!important;color:#2b2520!important;font-weight:800;font-size:clamp(.92rem,4.2vw,1.05rem)!important;box-shadow:0 2px 0 #a67c12!important}
+.gate-answers b{color:var(--ju)}
+.answer-item strong{color:var(--jjok2)!important}
+.answer-item small{display:block;margin-top:4px;color:#7a6a52;font-size:.8rem}
+.mine-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.answer-btn{margin-left:auto;padding:5px 10px;border:0;border-radius:999px;background:var(--hwang);color:#2b2520;font-weight:800;font-size:.82rem;white-space:nowrap;box-shadow:0 2px 0 #a67c12}
+.answered-badge{margin-left:auto;padding:4px 10px;border-radius:999px;background:#efe5cf;color:var(--ju);font-weight:800;font-size:.8rem;white-space:nowrap}

@@ -945,7 +945,8 @@ window.addEventListener('focus', refreshMeditation);
     <div class="gate-icons">
       <button type="button" data-role="master"><img class="gate-pic" src="assets/master.webp" alt="마스터 사진">마스터 모드</button>
       <button type="button" data-role="guest"><img class="gate-pic" src="assets/partner-2.webp" alt="아론과 훌이 모세의 손을 들어 주는 그림">기도의 동역자</button>
-      <div class="gate-partners"><span>등록한 기도의 동역자 <b class="gate-count">…</b>명</span><button type="button" class="gate-view">기도의 동역자들 보기</button></div>
+      <div class="gate-partners"><span>등록한 기도의 동역자 <b class="gate-count">…</b>명</span><button type="button" class="gate-view">기도의 동역자들 보기</button>
+        <button type="button" class="gate-answers">🙌 응답된 기도 <b class="answer-count">…</b>개 보기</button></div>
     </div>
     <div class="gate-choice" hidden>
       <button type="button" data-mode="join">✍️ 기도의 동역자 등록하기</button>
@@ -974,7 +975,29 @@ window.addEventListener('focus', refreshMeditation);
     try { partnerList = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch { return; }
     gate.querySelector('.gate-count').textContent = partnerList.length;
   };
-  if (sharedDb) loadPartners(); else gate.querySelector('.gate-partners').hidden = true;
+  // 응답된 기도: 첫 화면에서 모두 본다
+  let answerList = [];
+  const loadAnswers = async () => {
+    try { answerList = (await sharedDb.collection('answers').get()).docs.map(d => d.data()); } catch { return; }
+    gate.querySelector('.answer-count').textContent = answerList.length;
+  };
+  gate.querySelector('.gate-answers').addEventListener('click', async () => {
+    await loadAnswers();
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(answerList.length ? answerList.sort((a, b) => b.at - a.at).map(r => {
+      const li = element('li', '', 'answer-item');
+      const d = new Date(r.at);
+      li.append(element('strong', '🙌 ' + r.name + (r.job ? ' ' + r.job : '')), element('p', r.text), element('small', (d.getMonth() + 1) + '월 ' + d.getDate() + '일 응답'));
+      return li;
+    }) : [element('li', '아직 응답된 기도가 없어요.', 'together-empty')]));
+    const close = element('button', '닫기', 'status-close');
+    close.type = 'button';
+    close.onclick = () => partnerDialog.close();
+    partnerDialog.replaceChildren(element('h2', '응답된 기도 ' + answerList.length + '개'), ul, close);
+    partnerDialog.showModal();
+  });
+  if (sharedDb) { loadPartners(); loadAnswers(); new MutationObserver(() => { if (!gate.hidden) loadAnswers(); }).observe(gate, { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(() => { if (!gate.hidden) loadPartners(); }).observe(gate, { attributes: true, attributeFilter: ['hidden'] }); }
+  else gate.querySelector('.gate-partners').hidden = true;
   const partnerDialog = document.createElement('dialog');
   partnerDialog.className = 'status-dialog';
   document.body.append(partnerDialog);
@@ -1047,9 +1070,9 @@ window.addEventListener('focus', refreshMeditation);
       const ref = sharedDb.doc('partners/' + docKey(personKey(name)));
       try {
         const saved = (await ref.get()).data();
-        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요. 뒤로 가서 「내 이름과 비번으로 들어가기」를 눌러 주세요.');
-        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요. 뒤로 가서 「기도의 동역자 등록하기」를 먼저 해 주세요.');
-        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요. 잊으셨으면 마스터께 물어 주세요.'); }
+        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요.\n뒤로 가서 「들어가기」를 눌러 주세요.');
+        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요.\n뒤로 가서 「등록하기」를 먼저 해 주세요.');
+        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요.\n잊으셨으면 마스터께 물어 주세요.'); }
         if (!saved) {
           if (!jobInput.value.trim()) return gateError('직분을 넣어 주세요.');
           await ref.set({ name, job: jobInput.value.trim(), pw, at: Date.now() });
@@ -1126,7 +1149,7 @@ if (masterMode && sharedDb) {
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
       '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
-      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th><th></th></tr>' +
+      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비번</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
           [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') +
           '<td><button type="button" class="text-button partner-del" data-name="' + element('span', r.name).innerHTML.replace(/"/g, '&quot;') + '">삭제</button></td></tr>').join('') + '</table>'
@@ -1136,8 +1159,16 @@ if (masterMode && sharedDb) {
     // 마스터: 기도의 동역자 삭제(등록 정보만 지움, 올린 중보 글은 남음)
     for (const del of box.querySelectorAll('.partner-del')) del.onclick = async () => {
       const name = del.dataset.name;
-      if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름과 비밀번호로 들어올 수 없어요.')) return;
-      try { await sharedDb.doc('partners/' + docKey(personKey(name))).delete(); } catch { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름으로 들어올 수 없고, 올린 중보 기도도 모두 지워져요.')) return;
+      try {
+        await sharedDb.doc('partners/' + docKey(personKey(name))).delete();
+        // 그 동역자가 올린 중보 기도·개인 기도 내용도 모두의 화면에서 지운다
+        for (const col of ['requests', 'notes']) {
+          const docs = (await sharedDb.collection(col).get()).docs.filter(d => personKey(d.data().name ?? '') === personKey(name));
+          await Promise.all(docs.map(d => sharedDb.doc(col + '/' + d.id).delete()));
+        }
+      } catch { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      window.loadTogether?.();
       show();
     };
   };
@@ -1263,8 +1294,8 @@ async function openMine() {
   try {
     const [n, r] = await Promise.all([sharedDb.collection('notes').get(), sharedDb.collection('requests').get()]);
     const mine = d => personKey(d.name) === personKey(state.name);
-    notes = n.docs.map(d => d.data()).filter(mine);
-    posts = r.docs.map(d => ({ ...d.data(), id: d.id })).filter(mine);
+    notes = n.docs.map(d => ({ ...d.data(), id: d.id, _col: 'notes' })).filter(mine);
+    posts = r.docs.map(d => ({ ...d.data(), id: d.id, _col: 'requests' })).filter(mine);
   } catch {}
   if (run !== mineRun) return;
   const list = (items, empty) => {
@@ -1272,11 +1303,38 @@ async function openMine() {
     ul.append(...(items.length ? items.map(t => element('li', t)) : [element('li', empty, 'together-empty')]));
     return ul;
   };
+  // 내가 적은 기도·중보 글: 「응답받았어요」를 누르면 첫 화면 응답된 기도에 모두와 공유
+  const answerable = (items, empty) => {
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(items.length ? items.map(item => {
+      const li = element('li', item.text);
+      if (item.answered) li.append(element('span', '🙌 응답됨', 'answered-badge'));
+      else {
+        const b = element('button', '🙌 응답받았어요', 'answer-btn');
+        b.type = 'button';
+        b.onclick = event => { event.stopPropagation(); markAnswered(item); };
+        li.append(b);
+      }
+      return li;
+    }) : empty ? [element('li', empty, 'together-empty')] : []));
+    return ul;
+  };
   const btn = (text, cls, onclick) => { const b = element('button', text, 'status-close ' + cls); b.type = 'button'; b.onclick = onclick; return b; };
   mineDialog.replaceChildren(
     element('h2', '내 기도제목'),
-    list([...(me?.topics ?? []), ...notes.filter(n => !n.shared).sort((a, b) => b.at - a.at).map(n => n.text)], '아직 입력한 기도제목이 없어요.'),
+    ...(me?.topics?.length ? [list(me.topics, '')] : []),
+    answerable(notes.filter(n => !n.shared).sort((a, b) => b.at - a.at), me?.topics?.length ? '' : '아직 입력한 기도제목이 없어요.'),
     btn('＋ 기도 내용 입력', '', () => { mineDialog.close(); openNote(false); }),
+    btn('✎ 내 기도제목 수정하기', 'note-edit', () => {
+      const own = notes.filter(n => !n.shared).sort((a, b) => b.at - a.at);
+      if (!own.length && !me) { alert('아직 입력한 기도제목이 없어요.'); return; }
+      if (!own.length) { mineDialog.close(); openEditor(me); return; }
+      // 고칠 기도제목을 고른다
+      mineDialog.replaceChildren(element('h2', '수정할 기도제목을 골라 주세요'),
+        ...(me?.topics?.length ? [btn('✎ 기도제목 ' + me.topics.length + '개 (함께 고치기)', 'note-pick', () => { mineDialog.close(); openEditor(me); })] : []),
+        ...own.map(n => btn(n.text, 'note-pick', () => { mineDialog.close(); openNote('edit', n); })),
+        btn('뒤로', 'mine-close', openMine));
+    }),
     btn('🙏 중보 기도로 올리기', 'note-share', () => { mineDialog.close(); openNote(true); }),
     btn('✎ 중보 기도 수정하기', 'note-edit', () => {
       if (!posts.length) { alert('아직 올린 중보 기도가 없어요.'); return; }
@@ -1287,7 +1345,7 @@ async function openMine() {
         btn('뒤로', 'mine-close', openMine));
     }),
     element('h2', '중보 기도로 올린 글', 'status-sub'),
-    list(posts.sort((a, b) => b.at - a.at).map(r => r.text), '아직 올린 글이 없어요.'),
+    answerable(posts.sort((a, b) => b.at - a.at), '아직 올린 글이 없어요.'),
     btn('닫기', 'mine-close', () => mineDialog.close()));
   if (!mineDialog.open) mineDialog.showModal();
 }
@@ -1305,7 +1363,7 @@ let editingPost = null;
 function openNote(share, post) {
   editingPost = share === 'edit' ? post : null;
   if (editingPost) {
-    noteDialog.querySelector('h2').textContent = '중보 기도 수정하기';
+    noteDialog.querySelector('h2').textContent = post._col === 'notes' ? '내 기도제목 수정하기' : '중보 기도 수정하기';
     noteDialog.querySelector('.note-save').hidden = false;
     noteDialog.querySelector('.note-share').hidden = true;
     noteDialog.querySelector('.note-actions').style.gridTemplateColumns = '1fr';
@@ -1328,8 +1386,8 @@ for (const [cls, share] of [['.note-save', false], ['.note-share', true]]) noteD
   if (!text) return;
   if (!sharedDb || !state.name) { alert('먼저 이름을 넣고 들어와 주세요.'); return; }
   if (editingPost) {
-    const { id, ...doc } = editingPost;
-    try { await sharedDb.doc('requests/' + id).set({ ...doc, text, edited: Date.now() }); }
+    const { id, _col = 'requests', ...doc } = editingPost;
+    try { await sharedDb.doc(_col + '/' + id).set({ ...doc, text, edited: Date.now() }); }
     catch { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
     noteDialog.close();
     window.loadTogether?.();
@@ -1390,4 +1448,19 @@ function fireworks(text = '🎉 모두 기도했어요! 🎉') {
   home.innerHTML = '<span aria-hidden="true">⌂</span> 홈으로';
   home.addEventListener('click', event => { event.preventDefault(); scrollTo(0, 0); document.querySelector('.brand-mark')?.click(); });
   document.querySelector('.navigation').append(home);
+}
+
+async function markAnswered(item) {
+  if (!confirm('이 기도가 응답되었나요?\n첫 화면 「응답된 기도」에 올려 모두와 함께 감사해요.')) return;
+  let job = item.job ?? '';
+  try { if (!job) job = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data()?.job ?? ''; } catch {}
+  const { id, _col, ...doc } = item;
+  try {
+    await sharedDb.collection('answers').add({ name: state.name, job, text: item.text, at: Date.now() });
+    await sharedDb.doc(_col + '/' + id).set({ ...doc, answered: Date.now() });
+  } catch { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  fireworks('🙌 응답받았어요! 함께 감사해요 🙌');
+  playDrop(true);
+  window.loadTogether?.();
+  openMine();
 }
